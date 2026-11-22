@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+
+@import './styles/intro.css' layer(components);
+@import './styles/hero.css' layer(components);
+@import './styles/sections.css' layer(components);
+
+/* Design tokens: defined once on :root, exposed to Tailwind as utilities
+   (bg-gold, text-muted, border-line, font-serif, …). */
+@theme inline {
+  --color-gold: var(--gold);
+  --color-gold2: var(--gold2);
+  --color-dark: var(--dark);
+  --color-dark2: var(--dark2);
+  --color-dark3: var(--dark3);
+  --color-dark4: var(--dark4);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-washi: var(--washi);
+  --color-linen: var(--linen);
+  --color-stone: var(--stone);
+  --color-amber: var(--amber);
+  --color-moss: var(--moss);
+
+  --font-sans: 'Jost', sans-serif;
+  --font-serif: 'Bodoni Moda', serif;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-cormorant: 'Cormorant Garamond', serif;
+  --font-dm: 'DM Sans', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  :root {
+    --gold: #c9a84c;
+    --gold2: #e8c96d;
+    --dark: #0a0a0a;
+    --dark2: #111;
+    --dark3: #1a1a1a;
+    --dark4: #222;
+    --text: #e8e8e8;
+    --muted: #777;
+    --border: #2a2a2a;
+
+    /* Japandi hero palette */
+    --washi: #f0ede6;
+    --linen: #e2ddd4;
+    --stone: #9b9590;
+    --char: #2c2b28;
+    --ink: #1a1c1f;
+    --moss: #4a5240;
+    --amber: #c8923a;
+  }
+
+  /* The design was built on browser defaults, which Preflight changes. */
+  html {
+    line-height: normal;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 700;
+  }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Jost', sans-serif;
+    overflow-x: hidden;
+  }
+  body.no-scroll {
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 3px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--dark);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--gold);
+  }
+}

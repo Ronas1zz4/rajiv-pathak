@@ -7,7 +7,11 @@
 /*
  * THEME
  * ─────
- * Palette: Olive Leaf · Black Forest · Cornsilk · Sunlit Clay · Copperwood.
+ * Palette — "Himalayan dusk": plum night over snow, the last coral light on
+ * the peaks, and a violet sky. Token names are kept from the first theme so
+ * components don't change:
+ *   --black-forest = Plum night · --cornsilk = Snow · --olive-leaf = Violet ·
+ *   --sunlit-clay = Coral · --copperwood = Deep coral.
  *
  * Two surfaces share one set of semantic tokens:
  *   • light "paper" (default) — Cornsilk page, Black Forest text, Olive labels,
@@ -16,13 +20,13 @@
  *     Sunlit Clay accents. Used where the work is shown.
  *
  * WCAG 2.1 contrast (checked by scripts/check-contrast.mjs):
- *   Cornsilk / Black Forest 12.2 · Sunlit Clay / Black Forest 5.7 · Olive / Cornsilk 5.4  → AA text
- *   Copperwood / Cornsilk 3.8 → large text (≥24px) and UI only — never small text.
+ *   Snow / Plum 15.6 · Coral / Plum 7.5 · Violet / Snow 7.4 · muted on every surface ≥ 6  → AA text
+ *   Deep coral / Snow 4.7 → large text (≥24px) and UI only — never small text.
  *
  * Utilities: bg-page, bg-page-alt, bg-surface, text-strong, text-body, text-muted,
  * text-accent (small text safe), *-accent-ui (large text, lines, fills), border-line,
  * border-line-strong (inputs/outlined buttons, ≥3:1), bg-btn / text-btn-fg …
- * Type: Eczar (display) · Mukta (text) · Kalam (grease-pencil handwriting) — all cover Devanagari.
+ * Type: Playfair Display (display) · DM Sans (text) · Kalam (grease-pencil handwriting; covers the Devanagari).
  */
 @theme inline {
   /* Raw palette */
@@ -52,8 +56,8 @@
   --color-btn-hover: var(--btn-hover);
   --color-btn-hover-fg: var(--btn-hover-fg);
 
-  --font-sans: 'Mukta', system-ui, sans-serif;
-  --font-display: 'Eczar', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
   --font-hand: 'Kalam', 'Comic Sans MS', cursive;
 
   --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
@@ -69,53 +73,53 @@
 @layer base {
   :root {
     /* Palette */
-    --olive-leaf: #606c38;
-    --black-forest: #283618;
-    --cornsilk: #fefae0;
-    --sunlit-clay: #dda15e;
-    --copperwood: #bc6c25;
-    /* Deepest shade of Black Forest — letterbox bars, image scrims. */
-    --forest-deep: #182110;
+    --olive-leaf: #56478a; /* violet */
+    --black-forest: #1c1626; /* plum night */
+    --cornsilk: #f2eef5; /* snow */
+    --sunlit-clay: #f08f7f; /* coral */
+    --copperwood: #b4483e; /* deep coral */
+    /* Deepest night — letterbox bars, image scrims. */
+    --forest-deep: #110d18;
   }
 
   /* ── Light "paper" surface (default) ── */
   :root,
   .theme-light {
     --page: var(--cornsilk);
-    --page-alt: #f6efcf;
-    --surface: #fffdf0;
-    --surface-2: #f1e9c3;
+    --page-alt: #e8e1ec;
+    --surface: #faf7fb;
+    --surface-2: #e2d9e6;
     --strong: var(--black-forest);
     --body: var(--black-forest);
-    --muted: #4f5a35; /* deepened olive: ≥5.5:1 on every light surface */
-    --accent: var(--olive-leaf); /* small accent text: 5.4:1 */
-    --accent-ui: var(--copperwood); /* large text, rules, bars, focus: 3.8:1 */
+    --muted: #514b5c; /* dusk grey: ≥6:1 on every light surface */
+    --accent: var(--olive-leaf); /* small accent text: 7.4:1 */
+    --accent-ui: var(--copperwood); /* large text, rules, bars, focus: 4.7:1 */
     --accent-ui-2: var(--sunlit-clay);
     --on-accent: var(--black-forest);
-    --line: rgba(40, 54, 24, 0.16);
-    --line-strong: var(--olive-leaf); /* input/button borders: 5.4:1 */
+    --line: rgba(28, 22, 38, 0.16);
+    --line-strong: var(--olive-leaf); /* input/button borders: 7.4:1 */
     --btn: var(--black-forest);
-    --btn-fg: var(--cornsilk); /* 12.2:1 */
+    --btn-fg: var(--cornsilk); /* 15.6:1 */
     --btn-hover: var(--olive-leaf);
-    --btn-hover-fg: var(--cornsilk); /* 5.4:1 */
+    --btn-hover-fg: var(--cornsilk); /* 7.4:1 */
     color: var(--body);
   }
 
   /* ── Dark "screening room" surface — where the work is shown ── */
   .theme-dark {
     --page: var(--black-forest);
-    --page-alt: #202c13;
-    --surface: #31421f;
-    --surface-2: #33451f;
+    --page-alt: #15101d;
+    --surface: #282035;
+    --surface-2: #2d2440;
     --strong: var(--cornsilk);
-    --body: #efe9c9;
-    --muted: #c9c6a5; /* ≥7:1 on Black Forest */
-    --accent: var(--sunlit-clay); /* 5.7:1 */
+    --body: #e6dfee;
+    --muted: #bdb2c9; /* ≥8:1 on Plum night */
+    --accent: var(--sunlit-clay); /* 7.5:1 */
     --accent-ui: var(--sunlit-clay);
     --accent-ui-2: var(--copperwood);
-    --on-accent: var(--black-forest); /* on Sunlit Clay: 5.7:1 */
-    --line: rgba(254, 250, 224, 0.14);
-    --line-strong: rgba(254, 250, 224, 0.45); /* ≥3:1 */
+    --on-accent: var(--black-forest); /* on Coral: 7.5:1 */
+    --line: rgba(242, 238, 245, 0.14);
+    --line-strong: rgba(242, 238, 245, 0.45); /* ≥3:1 */
     --btn: var(--cornsilk);
     --btn-fg: var(--black-forest);
     --btn-hover: var(--sunlit-clay);

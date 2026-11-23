@@ -22,7 +22,7 @@
 .reel-sprockets{position:absolute;top:0;bottom:0;left:0;width:56px;z-index:3;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:20px 0;background:var(--forest-deep);border-right:1px solid color-mix(in srgb,var(--strong) 6%,transparent)}
 .reel-sprockets.right{left:auto;right:0;border-right:none;border-left:1px solid color-mix(in srgb,var(--strong) 6%,transparent)}
 .sprocket{width:24px;height:18px;border-radius:3px;border:1px solid color-mix(in srgb,var(--strong) 18%,transparent);background:color-mix(in srgb,var(--forest-deep) 85%,transparent);box-shadow:inset 0 1px 3px color-mix(in srgb,var(--forest-deep) 90%,transparent)}
-.reel-box{aspect-ratio:21/8;background:linear-gradient(165deg,#1b2511 0%,#223016 40%,#1d2813 70%,var(--forest-deep) 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;position:relative;overflow:hidden;transition:transform .6s cubic-bezier(.16,1,.3,1);margin:0 56px}
+.reel-box{aspect-ratio:21/8;background:linear-gradient(165deg,#1f1829 0%,#281f35 40%,#211a2c 70%,var(--forest-deep) 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;position:relative;overflow:hidden;transition:transform .6s cubic-bezier(.16,1,.3,1);margin:0 56px}
 .reel-frame-outer.is-fs .reel-box{flex:1}
 .reel-box:hover{transform:scale(1.006)}
 .reel-box::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,color-mix(in srgb,var(--forest-deep) 10%,transparent) 3px,color-mix(in srgb,var(--forest-deep) 10%,transparent) 4px);pointer-events:none;z-index:2}

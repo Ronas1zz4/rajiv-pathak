@@ -1,33 +1,35 @@
 // Verifies WCAG 2.1 contrast for every text/background pairing the theme uses.
 // Run: npm run check:contrast   (exits non-zero if any pair fails)
 
+// Himalayan dusk palette — token names kept from the first theme (olive = violet,
+// forest = plum night, cornsilk = snow, clay = coral, copper = deep coral).
 const P = {
-  olive: '#606c38',
-  forest: '#283618',
-  cornsilk: '#fefae0',
-  clay: '#dda15e',
-  copper: '#bc6c25',
+  olive: '#56478a',
+  forest: '#1c1626',
+  cornsilk: '#f2eef5',
+  clay: '#f08f7f',
+  copper: '#b4483e',
 }
 
 // Keep in sync with src/index.css
 const light = {
   page: P.cornsilk,
-  pageAlt: '#f6efcf',
-  surface: '#fffdf0',
-  surface2: '#f1e9c3',
+  pageAlt: '#e8e1ec',
+  surface: '#faf7fb',
+  surface2: '#e2d9e6',
   strong: P.forest,
-  muted: '#4f5a35',
+  muted: '#514b5c',
   accent: P.olive,
   accentUi: P.copper,
 }
 const dark = {
   page: P.forest,
-  pageAlt: '#202c13',
-  surface: '#31421f',
-  surface2: '#33451f',
+  pageAlt: '#15101d',
+  surface: '#282035',
+  surface2: '#2d2440',
   strong: P.cornsilk,
-  body: '#efe9c9',
-  muted: '#c9c6a5',
+  body: '#e6dfee',
+  muted: '#bdb2c9',
   accent: P.clay,
   accentUi: P.clay,
 }
@@ -59,9 +61,9 @@ const checks = [
   ['badge text on Sunlit Clay', P.forest, P.clay, AA],
   ['dark accent-ui-2 (copper, large) on page', P.copper, dark.page, LARGE],
   // Contact sheet (darkest table surface)
-  ['contact-sheet title on forest-deep', P.cornsilk, '#182110', AA],
-  ['contact-sheet caption (muted) on forest-deep', dark.muted, '#182110', AA],
-  ['grease note (clay) on forest-deep', P.clay, '#182110', AA],
+  ['contact-sheet title on forest-deep', P.cornsilk, '#110d18', AA],
+  ['contact-sheet caption (muted) on forest-deep', dark.muted, '#110d18', AA],
+  ['grease note (clay) on forest-deep', P.clay, '#110d18', AA],
   // Handwriting on paper
   ['Kalam note (olive) on paper', P.olive, P.cornsilk, AA],
   ['Kalam name / years (copper, ≥24px) on paper', P.copper, P.cornsilk, LARGE],

@@ -10,7 +10,7 @@ interface SectionTitleProps {
   className?: string
 }
 
-/** Section heading: Eczar title with its Nepali name handwritten alongside. */
+/** Section heading: Playfair Display title with its Nepali name handwritten alongside. */
 export function SectionTitle({ title, nepali, children, className }: SectionTitleProps) {
   return (
     <header className={cx('mb-12 max-w-[920px]', className)}>

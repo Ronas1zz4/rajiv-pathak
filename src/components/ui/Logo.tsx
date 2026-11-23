@@ -7,7 +7,7 @@ import { cx } from '../../lib/cx'
  * Ink follows the theme via `currentColor`; the lens and shutter use the accent.
  */
 export function LogoMark({ className }: { className?: string }) {
-  const accent = { stroke: 'var(--accent-ui, #dda15e)' }
+  const accent = { stroke: 'var(--accent-ui, #f08f7f)' }
   return (
     <svg
       viewBox="0 0 100 72"
@@ -29,7 +29,7 @@ export function LogoMark({ className }: { className?: string }) {
       {/* Shutter button on the body, aperture ring, iris, glint */}
       <path d="M78 14V9.5H88V14" className="logo-shutter" style={accent} strokeWidth="5" />
       <circle cx="58" cy="40" r="8.2" style={accent} strokeWidth="2.2" className="logo-ring" />
-      <circle cx="58" cy="40" r="3.4" className="logo-iris" style={{ fill: 'var(--accent-ui, #dda15e)' }} stroke="none" />
+      <circle cx="58" cy="40" r="3.4" className="logo-iris" style={{ fill: 'var(--accent-ui, #f08f7f)' }} stroke="none" />
       <path d="M51.5 33.5a9 9 0 0 1 4-2.4" strokeWidth="2" strokeOpacity=".8" className="logo-glint" />
     </svg>
   )

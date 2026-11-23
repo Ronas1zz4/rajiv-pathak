@@ -14,8 +14,8 @@ const FADE_MS = 700
 const FONT_WAIT_MS = 1200
 
 /**
- * Resolves once the site's fonts (Eczar, Mukta, Kalam — incl. Devanagari) are
- * ready, so the card never flashes a fallback typeface. The Google Fonts
+ * Resolves once the site's fonts are
+ * ready (Playfair Display, DM Sans, and Kalam incl. Devanagari), so the card never flashes a fallback typeface. The Google Fonts
  * stylesheet loads asynchronously, so first wait for it, then for the faces.
  */
 function siteFontsReady(): Promise<void> {
@@ -29,9 +29,9 @@ function siteFontsReady(): Promise<void> {
   })
   const faces = sheetLoaded.then(() =>
     Promise.all([
-      document.fonts.load('600 64px Eczar', 'Rajiv Pathak'),
+      document.fonts.load('600 64px "Playfair Display"', 'Rajiv Pathak'),
       document.fonts.load('400 28px Kalam', 'राजीव पाठक'),
-      document.fonts.load('400 16px Mukta', 'Cinematographer'),
+      document.fonts.load('400 16px "DM Sans"', 'Cinematographer'),
     ]),
   )
   const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, FONT_WAIT_MS))

@@ -1,5 +1,20 @@
+export type PortfolioKind = 'portrait' | 'landscape' | 'film' | 'street' | 'aerial' | 'edit' | 'editorial' | 'event'
+
+export const portfolioFilters: { kind: PortfolioKind | 'all'; label: string }[] = [
+  { kind: 'all', label: 'All' },
+  { kind: 'portrait', label: 'Portrait' },
+  { kind: 'landscape', label: 'Landscape' },
+  { kind: 'film', label: 'Film' },
+  { kind: 'aerial', label: 'Aerial' },
+  { kind: 'street', label: 'Street' },
+  { kind: 'editorial', label: 'Editorial' },
+  { kind: 'event', label: 'Event' },
+  { kind: 'edit', label: 'Edit & Color' },
+]
+
 export interface PortfolioItem {
   title: string
+  kind: PortfolioKind
   category: string
   /** CSS aspect-ratio, e.g. "4/5" */
   aspect: string
@@ -10,6 +25,7 @@ export interface PortfolioItem {
 export const portfolio: PortfolioItem[] = [
   {
     title: 'Faces of Kathmandu',
+    kind: 'portrait',
     category: 'Portrait · Editorial',
     aspect: '4/5',
     background:
@@ -17,6 +33,7 @@ export const portfolio: PortfolioItem[] = [
   },
   {
     title: 'Annapurna at Dawn',
+    kind: 'landscape',
     category: 'Landscape',
     aspect: '3/4',
     background:
@@ -24,18 +41,21 @@ export const portfolio: PortfolioItem[] = [
   },
   {
     title: 'Shadows of the Himalayas',
+    kind: 'film',
     category: 'Short Film · DOP',
     aspect: '16/9',
     background: 'linear-gradient(160deg,#0e0e0a,#1a1a0e,#0a0a08)',
   },
   {
     title: 'Thamel After Rain',
+    kind: 'street',
     category: 'Street',
     aspect: '1/1',
     background: 'radial-gradient(ellipse at 48% 82%, #4a3618 0%, #261a0a 24%, #100e08 52%, #060606 76%, #020202 100%)',
   },
   {
     title: 'Asha — Studio',
+    kind: 'portrait',
     category: 'Portrait',
     aspect: '4/5',
     background:
@@ -43,12 +63,14 @@ export const portfolio: PortfolioItem[] = [
   },
   {
     title: 'Peaks Above the Clouds',
+    kind: 'aerial',
     category: 'Aerial Cinematography',
     aspect: '16/10',
     background: 'linear-gradient(155deg,#080c1c,#0a1026,#060818)',
   },
   {
     title: 'Golden Hour Nagarkot',
+    kind: 'landscape',
     category: 'Landscape',
     aspect: '3/4',
     background:
@@ -56,12 +78,14 @@ export const portfolio: PortfolioItem[] = [
   },
   {
     title: 'Echo — Music Video',
+    kind: 'edit',
     category: 'Edit & Color Grade',
     aspect: '1/1',
     background: 'linear-gradient(155deg,#080a1c,#0c1022,#060816)',
   },
   {
     title: 'Sacred Spaces',
+    kind: 'editorial',
     category: 'Editorial',
     aspect: '4/5',
     background:
@@ -69,12 +93,14 @@ export const portfolio: PortfolioItem[] = [
   },
   {
     title: 'Monsoon Nights',
+    kind: 'film',
     category: 'Narrative Film',
     aspect: '16/9',
     background: 'linear-gradient(155deg,#0a0e1c,#0e1224,#080c18)',
   },
   {
     title: 'Maya — Low Light',
+    kind: 'portrait',
     category: 'Portrait',
     aspect: '3/4',
     background:
@@ -82,24 +108,28 @@ export const portfolio: PortfolioItem[] = [
   },
   {
     title: 'Terai Lowlands',
+    kind: 'aerial',
     category: 'Aerial · Tourism',
     aspect: '1/1',
     background: 'linear-gradient(155deg,#0a1208,#0e1c0c,#08120a)',
   },
   {
     title: 'Indra Jatra',
+    kind: 'event',
     category: 'Event',
     aspect: '4/5',
     background: 'radial-gradient(ellipse at 52% 65%, #924818 0%, #4e2810 28%, #201208 55%, #0c0806 78%, #040403 100%)',
   },
   {
     title: 'CG Corp Brand Story',
+    kind: 'edit',
     category: 'Commercial Edit',
     aspect: '16/9',
     background: 'linear-gradient(145deg,#0e0e0a,#1c1812,#0e0e0a)',
   },
   {
     title: 'Milky Way Pokhara',
+    kind: 'landscape',
     category: 'Landscape · Night',
     aspect: '16/10',
     background:
@@ -107,12 +137,14 @@ export const portfolio: PortfolioItem[] = [
   },
   {
     title: 'Himalayan Tea',
+    kind: 'film',
     category: 'Commercial · DOP',
     aspect: '16/9',
     background: 'linear-gradient(145deg,#100a08,#1a1210,#0c0a08)',
   },
   {
     title: 'Riya — Rooftop',
+    kind: 'portrait',
     category: 'Portrait',
     aspect: '4/5',
     background:
@@ -120,12 +152,14 @@ export const portfolio: PortfolioItem[] = [
   },
   {
     title: 'Kathmandu Valley',
+    kind: 'aerial',
     category: 'Aerial · Overview',
     aspect: '3/4',
     background: 'linear-gradient(145deg,#0e0c08,#181408,#0c0a06)',
   },
   {
     title: 'Gold & Shadow',
+    kind: 'editorial',
     category: 'Editorial',
     aspect: '1/1',
     background:
@@ -133,12 +167,14 @@ export const portfolio: PortfolioItem[] = [
   },
   {
     title: 'The Last Shepherd',
+    kind: 'film',
     category: 'Documentary',
     aspect: '16/9',
     background: 'linear-gradient(155deg,#0a1010,#0c1a1a,#081010)',
   },
   {
     title: 'Old Patan Alleys',
+    kind: 'street',
     category: 'Street',
     aspect: '4/5',
     background:
@@ -146,12 +182,14 @@ export const portfolio: PortfolioItem[] = [
   },
   {
     title: 'Ncell Product Launch',
+    kind: 'edit',
     category: 'Motion Graphics',
     aspect: '16/9',
     background: 'linear-gradient(140deg,#100808,#181010,#0e0808)',
   },
   {
     title: 'Nepal Startup Summit',
+    kind: 'aerial',
     category: 'Aerial · Event',
     aspect: '16/10',
     background: 'linear-gradient(155deg,#100808,#1a0e0e,#0e0808)',

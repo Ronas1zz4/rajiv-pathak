@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type PointerEvent } from 'react'
 import type { PortfolioItem } from '../../data/portfolio'
 import { cx } from '../../lib/cx'
 
@@ -27,40 +27,72 @@ function lockScroll() {
   }
 }
 
+const pad = (n: number) => String(n).padStart(2, '0')
+
 export function Lightbox({ items, index, onChange }: LightboxProps) {
   const open = index !== null
   // Keep showing the last item while the lightbox fades out.
   const lastIndex = useRef(0)
   if (index !== null) lastIndex.current = index
-  const item = items[lastIndex.current]
+  const current = Math.min(lastIndex.current, Math.max(items.length - 1, 0))
+  const item = items[current]
+  const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const swipeStart = useRef<number | null>(null)
 
-  const go = (dir: number) => onChange((lastIndex.current + dir + items.length) % items.length)
+  const go = (dir: number) => onChange((current + dir + items.length) % items.length)
+  const goRef = useRef(go)
+  goRef.current = go
 
   useEffect(() => {
     if (!open) return
     const unlock = lockScroll()
     const previouslyFocused = document.activeElement as HTMLElement | null
     closeRef.current?.focus({ preventScroll: true })
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onChange(null)
+      else if (e.key === 'ArrowLeft') goRef.current(-1)
+      else if (e.key === 'ArrowRight') goRef.current(1)
+      else if (e.key === 'Tab') {
+        // Keep focus inside the dialog.
+        const focusables = dialogRef.current?.querySelectorAll<HTMLElement>('button')
+        if (!focusables?.length) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+    document.addEventListener('keydown', onKey)
     return () => {
+      document.removeEventListener('keydown', onKey)
       unlock()
       previouslyFocused?.focus({ preventScroll: true })
     }
-  }, [open])
+  }, [open, onChange])
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onChange(null)
-      else if (e.key === 'ArrowLeft') onChange((lastIndex.current - 1 + items.length) % items.length)
-      else if (e.key === 'ArrowRight') onChange((lastIndex.current + 1) % items.length)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, items.length, onChange])
+  // Touch swipe left/right to navigate.
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') swipeStart.current = e.clientX
+  }
+  const onPointerUp = (e: PointerEvent) => {
+    if (swipeStart.current === null) return
+    const dx = e.clientX - swipeStart.current
+    swipeStart.current = null
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
+  }
+
+  if (!item) return null
 
   return (
     <div
+      ref={dialogRef}
       className={cx('pf-lightbox', open && 'open')}
       role="dialog"
       aria-modal="true"
@@ -70,7 +102,7 @@ export function Lightbox({ items, index, onChange }: LightboxProps) {
         if (e.target === e.currentTarget) onChange(null)
       }}
     >
-      <div className="pf-lb-content">
+      <div className="pf-lb-content" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
         <button
           type="button"
           ref={closeRef}
@@ -84,7 +116,7 @@ export function Lightbox({ items, index, onChange }: LightboxProps) {
         <button
           type="button"
           className="pf-lb-nav pf-lb-prev"
-          aria-label="Previous"
+          aria-label="Previous frame"
           onClick={() => go(-1)}
           tabIndex={open ? 0 : -1}
         >
@@ -93,14 +125,18 @@ export function Lightbox({ items, index, onChange }: LightboxProps) {
         <button
           type="button"
           className="pf-lb-nav pf-lb-next"
-          aria-label="Next"
+          aria-label="Next frame"
           onClick={() => go(1)}
           tabIndex={open ? 0 : -1}
         >
           &#8250;
         </button>
-        <div className="pf-lb-img" style={{ background: item.background }} />
+        {/* Keyed so each frame crossfades in. */}
+        <div key={item.title} className="pf-lb-img" style={{ background: item.background }} />
         <div className="pf-lb-info">
+          <div className="pf-lb-count">
+            {pad(current + 1)} <span>/ {pad(items.length)}</span>
+          </div>
           <div className="pf-lb-title">{item.title}</div>
           <div className="pf-lb-cat">{item.category}</div>
         </div>

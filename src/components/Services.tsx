@@ -1,34 +1,73 @@
-import { services } from '../data/content'
-import { useInView } from '../hooks/useInView'
-import { cx } from '../lib/cx'
-import { Section } from './ui/Section'
-import { SectionHeading } from './ui/SectionHeading'
-import { SplitWords } from './ui/SplitWords'
+import { services, type Service } from '../data/content'
+import { portfolio } from '../data/portfolio'
+import { enquire } from '../lib/scroll'
+import { SectionTitle } from './ui/SectionTitle'
 
-function ServiceItem({ title, body, index }: { title: string; body: string; index: number }) {
-  const [ref, inView] = useInView<HTMLDivElement>()
+/** Which portfolio frame previews each service on hover. */
+const PREVIEW: Record<string, string> = {
+  'Film / Commercial': 'Golden Hour Nagarkot',
+  Documentary: 'Faces of Kathmandu',
+  'Photography Session': 'Riya — Rooftop',
+  'Post-Production / Editing': 'Gold & Shadow',
+  'Aerial / Drone': 'Annapurna at Dawn',
+  'Workshop / Mentorship': 'Maya — Low Light',
+}
+
+const listToSentence = (items: string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : (items[0] ?? '')
+
+function ServiceRow({ service }: { service: Service }) {
+  const preview = portfolio.find((p) => p.title === PREVIEW[service.projectType])
   return (
-    <div ref={ref} className={cx('service-item', inView && 'go')} data-d={index + 1}>
-      <span className="service-num" aria-hidden="true">
-        {String(index + 1).padStart(2, '0')}
-      </span>
-      <h3>
-        <SplitWords text={title} active={inView} baseDelay={200} whole />
-      </h3>
-      <p>{body}</p>
-    </div>
+    <li className="svc">
+      <div className="relative">
+        <h3 className="svc-title">{service.title}</h3>
+        {preview && (
+          <span className="svc-thumb" aria-hidden="true">
+            <span style={{ background: preview.background }} />
+          </span>
+        )}
+      </div>
+      <div className="svc-body">
+        <p className="max-w-[52ch] text-[17px] leading-[1.7] text-body/85">{service.body}</p>
+        <p className="mt-3 text-[15px] text-muted">
+          <span className="font-semibold text-strong">Includes</span> {listToSentence(service.includes)}.
+        </p>
+      </div>
+      <button
+        type="button"
+        className="svc-cta"
+        onClick={() => enquire(service.projectType)}
+        aria-label={`Enquiry about ${service.title}`}
+      >
+        Enquiry
+      </button>
+    </li>
   )
 }
 
+/** Services — a rate card on the table. "Enquiry" pre-fills the contact form. */
 export function Services() {
   return (
-    <Section id="services">
-      <SectionHeading label="What I Offer" title="Services" split drawLine />
-      <div className="services-grid">
-        {services.map((s, i) => (
-          <ServiceItem key={s.title} {...s} index={i} />
-        ))}
+    <section id="services" className="table-section">
+      <div className="paper theme-light tape tape-r mx-auto max-w-[1280px] p-[clamp(24px,4.5vw,72px)]">
+        <SectionTitle title="What I can make for you" nepali="सेवा">
+          From a single portrait to a full production crew. Pick what fits, or{' '}
+          <button
+            type="button"
+            className="cursor-pointer font-semibold text-strong underline decoration-copper decoration-2 underline-offset-4 hover:text-accent"
+            onClick={() => enquire('Other')}
+          >
+            describe something else
+          </button>
+          .
+        </SectionTitle>
+        <ul>
+          {services.map((s) => (
+            <ServiceRow key={s.title} service={s} />
+          ))}
+        </ul>
       </div>
-    </Section>
+    </section>
   )
 }

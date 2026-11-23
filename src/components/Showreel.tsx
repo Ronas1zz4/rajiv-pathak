@@ -1,80 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { useInView } from '../hooks/useInView'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { showreel } from '../data/content'
 import { cx } from '../lib/cx'
-import { SectionHeading } from './ui/SectionHeading'
-
-const CELLS = 24
-const CELL_W = 110
-const HOLE_W = 22
-const HOLE_GAP = 16
-const HOLE_H = 15
-const STRIP_W = CELLS * CELL_W
-
-/** One unit of the 35mm strip scrolling behind the section (rendered twice for a seamless loop). */
-function FilmStripUnit() {
-  const holes = Array.from({ length: CELLS * 2 }, (_, i) => i * (HOLE_W + HOLE_GAP) + 8)
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={STRIP_W}
-      height="180"
-      viewBox={`0 0 ${STRIP_W} 180`}
-      className="shrink-0"
-    >
-      {holes.map((x) => (
-        <rect
-          key={`t${x}`}
-          x={x}
-          y="6"
-          width={HOLE_W}
-          height={HOLE_H}
-          rx="2.5"
-          fill="rgba(0,0,0,.7)"
-          stroke="rgba(255,255,255,.22)"
-          strokeWidth=".8"
-        />
-      ))}
-      {Array.from({ length: CELLS }, (_, i) => (
-        <g key={i}>
-          <rect
-            x={i * CELL_W}
-            y="32"
-            width={CELL_W - 1}
-            height="116"
-            fill={i % 2 === 0 ? 'rgba(255,255,255,.025)' : 'rgba(255,255,255,.015)'}
-            stroke="rgba(255,255,255,.07)"
-            strokeWidth=".5"
-          />
-          <rect
-            x={i * CELL_W + 6}
-            y="38"
-            width={CELL_W - 13}
-            height="104"
-            rx="1"
-            fill={i % 3 === 0 ? 'rgba(201,168,76,.04)' : 'rgba(255,255,255,.01)'}
-          />
-        </g>
-      ))}
-      {holes.map((x) => (
-        <rect
-          key={`b${x}`}
-          x={x}
-          y="159"
-          width={HOLE_W}
-          height={HOLE_H}
-          rx="2.5"
-          fill="rgba(0,0,0,.7)"
-          stroke="rgba(255,255,255,.22)"
-          strokeWidth=".8"
-        />
-      ))}
-      <line x1="0" y1="0" x2={STRIP_W} y2="0" stroke="rgba(255,255,255,.12)" strokeWidth="1" />
-      <line x1="0" y1="180" x2={STRIP_W} y2="180" stroke="rgba(255,255,255,.12)" strokeWidth="1" />
-      <line x1="0" y1="30" x2={STRIP_W} y2="30" stroke="rgba(255,255,255,.06)" strokeWidth=".5" />
-      <line x1="0" y1="150" x2={STRIP_W} y2="150" stroke="rgba(255,255,255,.06)" strokeWidth=".5" />
-    </svg>
-  )
-}
+import { SectionTitle } from './ui/SectionTitle'
 
 function Sprockets({ side, count }: { side: 'left' | 'right'; count: number }) {
   return (
@@ -86,11 +13,33 @@ function Sprockets({ side, count }: { side: 'left' | 'right'; count: number }) {
   )
 }
 
+/** Turns a YouTube / Vimeo link into an autoplaying embed URL; other URLs are treated as video files. */
+function toEmbed(url: string): { kind: 'iframe' | 'video'; src: string } {
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/)
+  if (yt) return { kind: 'iframe', src: `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0` }
+  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)
+  if (vimeo) return { kind: 'iframe', src: `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1` }
+  return { kind: 'video', src: url }
+}
+
+/** Formats elapsed frames (24fps) as an SMPTE-style timecode. */
+const timecode = (frames: number) => {
+  const f = frames % 24
+  const totalS = Math.floor(frames / 24)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `TC ${pad(Math.floor(totalS / 3600))}:${pad(Math.floor(totalS / 60) % 60)}:${pad(totalS % 60)}:${pad(f)}`
+}
+
 export function Showreel() {
-  const [wrapRef, inView] = useInView<HTMLDivElement>()
+  const sectionRef = useRef<HTMLElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
+  const tcRef = useRef<HTMLDivElement>(null)
+  const tcTimer = useRef(0)
   const [sprocketCount, setSprocketCount] = useState(18)
   const [fullscreen, setFullscreen] = useState(false)
+  const [offscreen, setOffscreen] = useState(true)
+  const [playing, setPlaying] = useState(false)
+  const [comingSoon, setComingSoon] = useState(false)
 
   // One sprocket hole per ~38px of frame height.
   useLayoutEffect(() => {
@@ -103,38 +52,114 @@ export function Showreel() {
     return () => ro.disconnect()
   }, [])
 
+  // Pause the looping film strip while the section is off screen.
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+    const obs = new IntersectionObserver(([e]) => setOffscreen(!e.isIntersecting))
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === frameRef.current)
     document.addEventListener('fullscreenchange', onChange)
     return () => document.removeEventListener('fullscreenchange', onChange)
   }, [])
 
+  useEffect(() => {
+    if (!comingSoon) return
+    const id = window.setTimeout(() => setComingSoon(false), 2600)
+    return () => clearTimeout(id)
+  }, [comingSoon])
+
+  useEffect(() => () => clearInterval(tcTimer.current), [])
+
+  // Run the timecode at 24fps while the play button is hovered/focused.
+  const startTimecode = () => {
+    if (tcTimer.current) return
+    const t0 = performance.now()
+    tcTimer.current = window.setInterval(() => {
+      if (tcRef.current) tcRef.current.textContent = timecode(Math.floor(((performance.now() - t0) / 1000) * 24))
+    }, 1000 / 24)
+  }
+  const stopTimecode = () => {
+    clearInterval(tcTimer.current)
+    tcTimer.current = 0
+    if (tcRef.current) tcRef.current.textContent = timecode(0)
+  }
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) frameRef.current?.requestFullscreen().catch(() => {})
     else document.exitFullscreen()
   }
 
+  const play = () => {
+    if (!showreel.videoUrl) return setComingSoon(true)
+    stopTimecode()
+    setPlaying(true)
+  }
+
+  const embed = showreel.videoUrl ? toEmbed(showreel.videoUrl) : null
+
   return (
-    <section id="showreel">
-      <div className="reel-bg" aria-hidden="true">
-        <div className="film-strip-bg" style={{ '--strip-w': `${STRIP_W}px` } as CSSProperties}>
-          <FilmStripUnit />
-          <FilmStripUnit />
-        </div>
-      </div>
+    <section id="showreel" ref={sectionRef} className={cx('table-section', offscreen && 'is-offscreen')}>
+      <div className="relative z-1 mx-auto max-w-[1280px]">
+        <SectionTitle title="The showreel" nepali="चलचित्र">
+          Four and a half minutes of recent films, commercials and documentaries — best with sound on.
+        </SectionTitle>
 
-      <div className="relative z-1">
-        <SectionHeading className="showreel-head" label="Demo Reel" title="Watch the Showreel" split noDivider center />
-
-        {/* Observed via an unclipped wrapper: the reel starts fully clipped. */}
-        <div ref={wrapRef}>
-          <div className={cx('reel-wrap', inView && 'go')}>
+        <div>
+          <div className="reel-wrap">
             <div ref={frameRef} className={cx('reel-frame-outer', fullscreen && 'is-fs')}>
               <Sprockets side="left" count={sprocketCount} />
               <Sprockets side="right" count={sprocketCount} />
-              <div className="reel-box">
-                <div className="reel-grain" />
-                <div className="reel-vignette" />
+              <div className={cx('reel-box', playing && 'is-playing')}>
+                {playing && embed ? (
+                  embed.kind === 'iframe' ? (
+                    <iframe
+                      className="reel-media"
+                      src={embed.src}
+                      title={showreel.title}
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <video className="reel-media" src={embed.src} controls autoPlay playsInline />
+                  )
+                ) : (
+                  <>
+                    <div className="reel-grain" />
+                    <div className="reel-vignette" />
+                    <button
+                      type="button"
+                      className="reel-play"
+                      onClick={play}
+                      onMouseEnter={startTimecode}
+                      onMouseLeave={stopTimecode}
+                      onFocus={startTimecode}
+                      onBlur={stopTimecode}
+                      aria-label={showreel.videoUrl ? `Play ${showreel.title}` : 'Showreel coming soon'}
+                    >
+                      <span className="play-rings">
+                        <span className="p-ring" />
+                        <span className="p-ring" />
+                        <span className="p-ring" />
+                        <span className="play-core">▶</span>
+                      </span>
+                      <span className="reel-label">
+                        <span className={cx('reel-label-text', comingSoon && 'out')}>{showreel.title}</span>
+                        <span className={cx('reel-label-text alt', comingSoon && 'in')} aria-live="polite">
+                          {comingSoon ? 'Full reel coming soon' : ''}
+                        </span>
+                      </span>
+                    </button>
+                    <div className="reel-tc" ref={tcRef}>
+                      {timecode(0)}
+                    </div>
+                    <div className="reel-duration">{showreel.duration}</div>
+                  </>
+                )}
                 <button
                   type="button"
                   className="reel-fs-btn"
@@ -153,6 +178,7 @@ export function Showreel() {
                     stroke="currentColor"
                     strokeWidth="1.5"
                     strokeLinecap="round"
+                    aria-hidden="true"
                   >
                     <path
                       d={
@@ -161,15 +187,6 @@ export function Showreel() {
                     />
                   </svg>
                 </button>
-                <div className="play-rings">
-                  <div className="p-ring" />
-                  <div className="p-ring" />
-                  <div className="p-ring" />
-                  <div className="play-core">▶</div>
-                </div>
-                <div className="reel-label">Rajiv Pathak — 2024 Showreel</div>
-                <div className="reel-tc">TC 00:00:00:00</div>
-                <div className="reel-duration">04:32 · 4K</div>
               </div>
             </div>
           </div>

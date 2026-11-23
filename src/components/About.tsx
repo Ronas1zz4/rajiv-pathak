@@ -1,6 +1,7 @@
 import { LazyImg } from './ui/Photo'
 import aboutImage from '../assets/about.webp'
 import { aboutParagraphs, aboutTags, clients, industries, stats } from '../data/content'
+import { CvButton } from './ui/CvButton'
 import { Grease } from './ui/Grease'
 import { SectionTitle } from './ui/SectionTitle'
 
@@ -67,6 +68,10 @@ export function About() {
             <p className="text-[18px] leading-[1.75] text-body/85">
               Day to day that means {disciplines} — from the first location scout to the final colour pass.
             </p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-3">
+              <CvButton />
+              <span className="hand text-[22px] text-clay">roles, education &amp; skills</span>
+            </div>
           </div>
         </div>
       </div>

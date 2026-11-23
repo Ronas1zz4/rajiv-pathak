@@ -138,30 +138,27 @@ export const showreel = {
   videoUrl: '',
 }
 
-export const experience: { years: string; role: string; company: string; body: string }[] = [
+/** Roles, from Rajiv's CV (public/cv/Rajiv-Pathak-CV.pdf), most recent first. */
+export const experience: { role: string; company: string; body: string }[] = [
   {
-    years: '2023 – Present',
-    role: 'Senior Cinematographer & Editor',
-    company: 'Freelance — Nepal & International',
-    body: 'Leading production of feature documentaries, commercial content, and editorial photography for global clients.',
+    role: 'Videographer & Project Manager',
+    company: 'Metabuzz Production',
+    body: 'Shoots and edits video for client projects from planning to final delivery, and runs projects end to end, keeping the team and clients on brief and on deadline.',
   },
   {
-    years: '2020 – 2023',
-    role: 'Director of Photography',
-    company: 'Himalayan Films Production, Kathmandu',
-    body: 'Served as DOP on multiple award-winning short films and documentaries. Managed camera department and post-production pipelines.',
+    role: 'Freelance Landscape Photographer',
+    company: 'Upwork',
+    body: 'Photographed mountain landscapes to client briefs, with colour grading and retouching for print and digital.',
   },
   {
-    years: '2018 – 2020',
-    role: 'Videographer & Photographer',
-    company: 'Pixel Studio, Kathmandu',
-    body: 'Covered events, weddings, and corporate productions. Developed skills in studio portraiture and fast-turnaround editing.',
+    role: 'Freelance Video Editor',
+    company: 'Crimson Entertainment',
+    body: 'Cut a music video from multiple camera angles with titles, graphics, audio and effects, shaping pace and continuity through to the final upload.',
   },
   {
-    years: '2016 – 2018',
-    role: 'Camera Assistant & Editor Trainee',
-    company: 'Nepal Television / Independent',
-    body: 'Began professional career assisting on broadcast productions and learning the craft of editing under deadline pressure.',
+    role: 'Wedding Photographer',
+    company: 'Gorkha Studios',
+    body: 'Covered weddings end to end, including post-wedding sessions, with consistently positive client reviews.',
   },
 ]
 

@@ -1,169 +1,73 @@
-import { useEffect, useRef, useState } from 'react'
-import aboutImage from '../assets/about.jpg'
-import { aboutParagraphs, aboutTags } from '../data/content'
-import { useInView } from '../hooks/useInView'
-import { useSiteReady } from '../hooks/useSiteReady'
-import { cx } from '../lib/cx'
-import { getScrollDirection } from '../lib/scroll'
-import { Reveal } from './ui/Reveal'
+import aboutImage from '../assets/about.webp'
+import { aboutParagraphs, aboutTags, clients, industries, stats } from '../data/content'
+import { Grease } from './ui/Grease'
+import { SectionTitle } from './ui/SectionTitle'
 
-const CURSOR = '<span class="tw-cursor">|</span>'
+// The numbers, written as notes in the margin rather than as a stats row.
+const tally = [
+  `${stats[0].target} years behind the lens`,
+  `${stats[1].target}+ projects delivered`,
+  `${stats[2].target}+ clients`,
+  `${clients.length} brands, ${industries.length} industries`,
+]
 
-/** Types text into `el` character by character with natural pauses. */
-function useTypewriter() {
-  const timers = useRef(new Map<HTMLElement, number>())
-  const lockedHeights = useRef(new Map<HTMLElement, number>())
+const listToSentence = (items: string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : (items[0] ?? '')
 
-  const stop = (el: HTMLElement) => {
-    const id = timers.current.get(el)
-    if (id !== undefined) clearTimeout(id)
-    timers.current.delete(el)
-  }
-
-  const type = (el: HTMLElement, text: string, delay: number) => {
-    stop(el)
-    // Reserve the final height up front so the layout doesn't shift while typing.
-    if (!lockedHeights.current.has(el)) {
-      el.textContent = text
-      lockedHeights.current.set(el, el.offsetHeight)
-      el.textContent = ''
-    }
-    el.style.height = `${lockedHeights.current.get(el)}px`
-    el.innerHTML = CURSOR
-
-    const chars = [...text]
-    let i = 0
-    const tick = () => {
-      el.textContent = chars.slice(0, i).join('')
-      el.insertAdjacentHTML('beforeend', CURSOR)
-      i++
-      if (i <= chars.length) {
-        const c = chars[i - 1] ?? ''
-        let wait = 14 + Math.random() * 22
-        if (c === ' ') wait += 10
-        else if (c === ',' || c === '—') wait += 120
-        else if (c === '.') wait += 220
-        timers.current.set(el, window.setTimeout(tick, wait))
-      } else {
-        el.textContent = text
-        el.style.height = ''
-        timers.current.delete(el)
-      }
-    }
-    timers.current.set(el, window.setTimeout(tick, delay))
-  }
-
-  const clear = (el: HTMLElement) => {
-    stop(el)
-    el.innerHTML = ''
-  }
-
-  useEffect(() => {
-    const map = timers.current
-    return () => map.forEach((id) => clearTimeout(id))
-  }, [])
-
-  return { type, clear }
-}
-
+/** About — a taped print on the table, a grease-pencil tally, and the story. */
 export function About() {
-  const ready = useSiteReady()
-  const [imgRef, imgInView] = useInView<HTMLDivElement>({ threshold: 0.1, rootMargin: '0px' })
-  const titleRef = useRef<HTMLDivElement>(null)
-  const paraRefs = useRef<(HTMLParagraphElement | null)[]>([])
-  const [revealed, setRevealed] = useState(false)
-  const [dividerIn, setDividerIn] = useState(false)
-  const { type, clear } = useTypewriter()
-
-  // Title + label: clip-path reveal, reversed when scrolling back up past it.
-  // The wrapper is observed (not the clipped heading) because IntersectionObserver
-  // treats a target clipped to zero height as never intersecting.
-  useEffect(() => {
-    const title = titleRef.current
-    if (!ready || !title) return
-    let dividerTimer = 0
-    const obs = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setRevealed(true)
-          dividerTimer = window.setTimeout(() => setDividerIn(true), 650)
-        } else if (getScrollDirection() === 'up') {
-          clearTimeout(dividerTimer)
-          setRevealed(false)
-          setDividerIn(false)
-        }
-      },
-      { threshold: 0.3 },
-    )
-    obs.observe(title)
-    return () => {
-      obs.disconnect()
-      clearTimeout(dividerTimer)
-    }
-  }, [ready])
-
-  // Paragraphs: typewriter on enter, cleared when scrolling back up.
-  useEffect(() => {
-    const els = paraRefs.current.filter((p): p is HTMLParagraphElement => !!p)
-    if (!ready || !els.length) return
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          const el = e.target as HTMLParagraphElement
-          const idx = els.indexOf(el)
-          if (e.isIntersecting) type(el, aboutParagraphs[idx], idx * 380)
-          else if (getScrollDirection() === 'up') clear(el)
-        })
-      },
-      { threshold: 0.1 },
-    )
-    els.forEach((el) => obs.observe(el))
-    return () => obs.disconnect()
-  }, [ready])
-
+  const disciplines = listToSentence(aboutTags)
   return (
-    <section id="about" className="overflow-hidden bg-dark p-0">
-      <div className="about-grid">
-        <div className="about-img-col" ref={imgRef}>
-          <div
-            className={cx('about-img-inner', imgInView && 'go')}
-            style={{ backgroundImage: `url(${aboutImage})` }}
-            role="img"
-            aria-label="Rajiv Pathak"
-          />
-          <div className={cx('about-img-wipe', imgInView && 'go')} />
-          <div className="about-img-fade" />
-          <div className="about-img-grain" />
+    <section id="about" className="table-section">
+      {/* Desktop: print on the left, title + story on the right. Stacked: title, print, story. */}
+      <div className="about-grid mx-auto max-w-[1280px]">
+        <div className="[grid-area:title]">
+          <SectionTitle title="Hello, I'm Rajiv." nepali="नमस्ते" className="max-lg:mb-4" />
         </div>
 
-        <div className="about-text-col">
-          <div ref={titleRef}>
-            <div className={cx('about-label', revealed && 'revealed')}>About Me</div>
-            <h2 className={cx('about-heading', revealed && 'revealed')}>Crafting Stories Through Light &amp; Frame</h2>
-          </div>
-          <div className={cx('about-divider', dividerIn && 'go')} />
-          <div className="about-body">
-            {aboutParagraphs.map((_, i) => (
+        {/* Print + tally */}
+        <div className="relative mx-auto w-full max-w-[440px] [grid-area:print] lg:sticky lg:top-28">
+          <figure className="print tape">
+            <img
+              src={aboutImage}
+              width={900}
+              height={1544}
+              alt="Rajiv Pathak's photograph — a rock in sharp focus against a soft forest"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption className="absolute right-5 bottom-4 left-5 hand text-[24px] text-olive">
+              behind the lens, Kathmandu
+            </figcaption>
+          </figure>
+          <ul className="tally mt-12 ml-4 space-y-3 hand text-[25px] text-clay" aria-label="At a glance">
+            {tally.map((line) => (
+              <li key={line}>
+                <Grease shape="tick" on className="top-1 left-0 size-7" />
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Story */}
+        <div className="[grid-area:story]">
+          <div className="max-w-[62ch] space-y-5">
+            {aboutParagraphs.map((text, i) => (
               <p
                 key={i}
-                ref={(el) => {
-                  paraRefs.current[i] = el
-                }}
-                aria-hidden="true"
-              />
+                className={
+                  i === 0
+                    ? 'font-display text-[clamp(21px,1.7vw,25px)] leading-[1.5] text-strong'
+                    : 'text-[18px] leading-[1.75] text-body/85'
+                }
+              >
+                {text}
+              </p>
             ))}
-            <div className="sr-only">
-              {aboutParagraphs.map((text, i) => (
-                <p key={i}>{text}</p>
-              ))}
-            </div>
-          </div>
-          <div className="about-tags">
-            {aboutTags.map((tag, i) => (
-              <Reveal key={tag} as="span" variant="fu" delay={i + 1} className="tag">
-                {tag}
-              </Reveal>
-            ))}
+            <p className="text-[18px] leading-[1.75] text-body/85">
+              Day to day that means {disciplines} — from the first location scout to the final colour pass.
+            </p>
           </div>
         </div>
       </div>

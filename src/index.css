@@ -1,60 +1,128 @@
 @import 'tailwindcss';
 
-@import './styles/intro.css' layer(components);
-@import './styles/hero.css' layer(components);
-@import './styles/sections.css' layer(components);
+@import './styles/title-card.css' layer(components);
+@import './styles/kept.css' layer(components);
+@import './styles/table.css' layer(components);
 
-/* Design tokens: defined once on :root, exposed to Tailwind as utilities
-   (bg-gold, text-muted, border-line, font-serif, …). */
+/*
+ * THEME
+ * ─────
+ * Palette: Olive Leaf · Black Forest · Cornsilk · Sunlit Clay · Copperwood.
+ *
+ * Two surfaces share one set of semantic tokens:
+ *   • light "paper" (default) — Cornsilk page, Black Forest text, Olive labels,
+ *     Copperwood for large accents and lines.
+ *   • `.theme-dark` "screening room" — Black Forest page, Cornsilk text,
+ *     Sunlit Clay accents. Used where the work is shown.
+ *
+ * WCAG 2.1 contrast (checked by scripts/check-contrast.mjs):
+ *   Cornsilk / Black Forest 12.2 · Sunlit Clay / Black Forest 5.7 · Olive / Cornsilk 5.4  → AA text
+ *   Copperwood / Cornsilk 3.8 → large text (≥24px) and UI only — never small text.
+ *
+ * Utilities: bg-page, bg-page-alt, bg-surface, text-strong, text-body, text-muted,
+ * text-accent (small text safe), *-accent-ui (large text, lines, fills), border-line,
+ * border-line-strong (inputs/outlined buttons, ≥3:1), bg-btn / text-btn-fg …
+ * Type: Eczar (display) · Mukta (text) · Kalam (grease-pencil handwriting) — all cover Devanagari.
+ */
 @theme inline {
-  --color-gold: var(--gold);
-  --color-gold2: var(--gold2);
-  --color-dark: var(--dark);
-  --color-dark2: var(--dark2);
-  --color-dark3: var(--dark3);
-  --color-dark4: var(--dark4);
-  --color-text: var(--text);
-  --color-muted: var(--muted);
-  --color-line: var(--border);
-  --color-washi: var(--washi);
-  --color-linen: var(--linen);
-  --color-stone: var(--stone);
-  --color-amber: var(--amber);
-  --color-moss: var(--moss);
+  /* Raw palette */
+  --color-olive: var(--olive-leaf);
+  --color-forest: var(--black-forest);
+  --color-forest-deep: var(--forest-deep);
+  --color-cornsilk: var(--cornsilk);
+  --color-clay: var(--sunlit-clay);
+  --color-copper: var(--copperwood);
 
-  --font-sans: 'Jost', sans-serif;
-  --font-serif: 'Bodoni Moda', serif;
-  --font-display: 'Bebas Neue', sans-serif;
-  --font-cormorant: 'Cormorant Garamond', serif;
-  --font-dm: 'DM Sans', sans-serif;
-  --font-mono: 'Space Mono', monospace;
+  /* Semantic, scope-aware tokens */
+  --color-page: var(--page);
+  --color-page-alt: var(--page-alt);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-strong: var(--strong);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ui: var(--accent-ui);
+  --color-accent-ui-2: var(--accent-ui-2);
+  --color-on-accent: var(--on-accent);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-btn: var(--btn);
+  --color-btn-fg: var(--btn-fg);
+  --color-btn-hover: var(--btn-hover);
+  --color-btn-hover-fg: var(--btn-hover-fg);
+
+  --font-sans: 'Mukta', system-ui, sans-serif;
+  --font-display: 'Eczar', Georgia, serif;
+  --font-hand: 'Kalam', 'Comic Sans MS', cursive;
 
   --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Handwriting — grease-pencil notes on prints and contact sheets. */
+@utility hand {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
 @layer base {
   :root {
-    --gold: #c9a84c;
-    --gold2: #e8c96d;
-    --dark: #0a0a0a;
-    --dark2: #111;
-    --dark3: #1a1a1a;
-    --dark4: #222;
-    --text: #e8e8e8;
-    --muted: #777;
-    --border: #2a2a2a;
-
-    /* Japandi hero palette */
-    --washi: #f0ede6;
-    --linen: #e2ddd4;
-    --stone: #9b9590;
-    --char: #2c2b28;
-    --ink: #1a1c1f;
-    --moss: #4a5240;
-    --amber: #c8923a;
+    /* Palette */
+    --olive-leaf: #606c38;
+    --black-forest: #283618;
+    --cornsilk: #fefae0;
+    --sunlit-clay: #dda15e;
+    --copperwood: #bc6c25;
+    /* Deepest shade of Black Forest — letterbox bars, image scrims. */
+    --forest-deep: #182110;
   }
 
-  /* The design was built on browser defaults, which Preflight changes. */
+  /* ── Light "paper" surface (default) ── */
+  :root,
+  .theme-light {
+    --page: var(--cornsilk);
+    --page-alt: #f6efcf;
+    --surface: #fffdf0;
+    --surface-2: #f1e9c3;
+    --strong: var(--black-forest);
+    --body: var(--black-forest);
+    --muted: #4f5a35; /* deepened olive: ≥5.5:1 on every light surface */
+    --accent: var(--olive-leaf); /* small accent text: 5.4:1 */
+    --accent-ui: var(--copperwood); /* large text, rules, bars, focus: 3.8:1 */
+    --accent-ui-2: var(--sunlit-clay);
+    --on-accent: var(--black-forest);
+    --line: rgba(40, 54, 24, 0.16);
+    --line-strong: var(--olive-leaf); /* input/button borders: 5.4:1 */
+    --btn: var(--black-forest);
+    --btn-fg: var(--cornsilk); /* 12.2:1 */
+    --btn-hover: var(--olive-leaf);
+    --btn-hover-fg: var(--cornsilk); /* 5.4:1 */
+    color: var(--body);
+  }
+
+  /* ── Dark "screening room" surface — where the work is shown ── */
+  .theme-dark {
+    --page: var(--black-forest);
+    --page-alt: #202c13;
+    --surface: #31421f;
+    --surface-2: #33451f;
+    --strong: var(--cornsilk);
+    --body: #efe9c9;
+    --muted: #c9c6a5; /* ≥7:1 on Black Forest */
+    --accent: var(--sunlit-clay); /* 5.7:1 */
+    --accent-ui: var(--sunlit-clay);
+    --accent-ui-2: var(--copperwood);
+    --on-accent: var(--black-forest); /* on Sunlit Clay: 5.7:1 */
+    --line: rgba(254, 250, 224, 0.14);
+    --line-strong: rgba(254, 250, 224, 0.45); /* ≥3:1 */
+    --btn: var(--cornsilk);
+    --btn-fg: var(--black-forest);
+    --btn-hover: var(--sunlit-clay);
+    --btn-hover-fg: var(--black-forest);
+    color: var(--body);
+  }
+
   html {
     line-height: normal;
   }
@@ -64,26 +132,52 @@
   h4,
   h5,
   h6 {
-    font-weight: 700;
+    font-weight: 400;
   }
 
   body {
-    background: var(--dark);
-    color: var(--text);
-    font-family: 'Jost', sans-serif;
+    background: var(--page);
+    color: var(--body);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
     overflow-x: hidden;
-  }
-  body.no-scroll {
-    overflow: hidden;
   }
 
   ::-webkit-scrollbar {
-    width: 3px;
+    width: 4px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--dark);
+    background: var(--black-forest);
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--gold);
+    background: var(--sunlit-clay);
+  }
+
+  ::selection {
+    background: var(--sunlit-clay);
+    color: var(--black-forest);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-ui);
+    outline-offset: 3px;
+  }
+
+  img {
+    user-select: none;
+  }
+}
+
+/* Visitors who ask for less motion get the final state of every animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

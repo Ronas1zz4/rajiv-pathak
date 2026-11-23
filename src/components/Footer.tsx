@@ -1,36 +1,44 @@
 import { scrollToSection } from '../lib/scroll'
 
 const links = [
-  { id: 'hero', label: 'Home' },
   { id: 'portfolio', label: 'Work' },
+  { id: 'services', label: 'Services' },
   { id: 'contact', label: 'Contact' },
 ]
 
 export function Footer() {
   return (
-    <footer className="flex items-center justify-between border-t border-line bg-dark px-[60px] py-10 max-md:flex-col max-md:gap-4 max-md:px-6 max-md:text-center">
-      <button
-        type="button"
-        className="cursor-pointer font-display text-2xl tracking-[3px] text-gold"
-        onClick={() => scrollToSection('hero')}
-      >
-        Rajiv Pathak
-      </button>
-      <div className="text-xs font-light text-muted">
-        © {new Date().getFullYear()} Rajiv Pathak. All rights reserved.
-      </div>
-      <div className="flex gap-5">
-        {links.map((l) => (
+    <footer className="relative px-[clamp(20px,6vw,96px)] pt-16 pb-12">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-8 border-t border-line pt-10">
+        <div>
+          <p lang="ne" className="-rotate-2 hand text-[34px] text-clay">
+            धन्यवाद
+          </p>
+          <p className="mt-1 text-[16px] text-muted">Thank you for looking.</p>
+        </div>
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-7 gap-y-3 text-[16px]">
+          {links.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              className="cursor-pointer text-body transition-colors hover:text-clay"
+              onClick={() => scrollToSection(l.id)}
+            >
+              {l.label}
+            </button>
+          ))}
           <button
-            key={l.id}
             type="button"
-            className="cursor-pointer text-xs font-light tracking-[1px] text-muted transition-colors duration-300 hover:text-gold"
-            onClick={() => scrollToSection(l.id)}
+            className="cursor-pointer font-semibold text-strong transition-colors hover:text-clay"
+            onClick={() => scrollToSection('hero')}
           >
-            {l.label}
+            Back to top
           </button>
-        ))}
+        </nav>
       </div>
+      <p className="mx-auto mt-10 max-w-[1280px] text-[14px] text-muted">
+        © {new Date().getFullYear()} Rajiv Pathak. Photographs and films may not be reused without permission.
+      </p>
     </footer>
   )
 }

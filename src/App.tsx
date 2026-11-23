@@ -1,58 +1,45 @@
 import { useState } from 'react'
 import { About } from './components/About'
-import { Awards } from './components/Awards'
-import { Clients } from './components/Clients'
 import { Contact } from './components/Contact'
-import { Equipment } from './components/Equipment'
-import { Experience } from './components/Experience'
+import { Craft } from './components/Craft'
 import { Footer } from './components/Footer'
 import { Hero } from './components/hero/Hero'
-import { CinemaTransition } from './components/intro/CinemaTransition'
-import { Loader } from './components/intro/Loader'
 import { Navbar } from './components/Navbar'
 import { Portfolio } from './components/portfolio/Portfolio'
-import { Process } from './components/Process'
+import { Record } from './components/Record'
 import { Services } from './components/Services'
 import { Showreel } from './components/Showreel'
-import { Skills } from './components/Skills'
-import { Stats } from './components/Stats'
-import { Testimonials } from './components/Testimonials'
-import { SiteReadyContext } from './hooks/useSiteReady'
+import { TitleCard } from './components/TitleCard'
+import { Voices } from './components/Voices'
+import { GreaseDefs } from './components/ui/Grease'
 
-type Stage = 'intro' | 'transition' | 'ready'
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function App() {
-  const [stage, setStage] = useState<Stage>('intro')
-  const [loaderGone, setLoaderGone] = useState(false)
-
-  const revealSite = () => {
-    setLoaderGone(true)
-    document.body.classList.remove('no-scroll')
-  }
+  const [showCard, setShowCard] = useState(() => !prefersReducedMotion())
+  // The hero's entrance plays once the title card lifts.
+  const [heroPlaying, setHeroPlaying] = useState(!showCard)
 
   return (
-    <SiteReadyContext.Provider value={stage === 'ready'}>
-      <Loader hidden={loaderGone} onEnter={() => setStage('transition')} />
-      {stage === 'transition' && <CinemaTransition onCovered={revealSite} onDone={() => setStage('ready')} />}
-
+    <>
+      <GreaseDefs />
+      {showCard && <TitleCard onReveal={() => setHeroPlaying(true)} onDone={() => setShowCard(false)} />}
+      <a href="#about" className="btn fixed top-3 left-3 z-[1000] -translate-y-24 focus:translate-y-0">
+        Skip to content
+      </a>
       <Navbar />
       <main>
-        <Hero />
-        <Stats />
+        <Hero playing={heroPlaying} />
         <About />
-        <Skills />
-        <Services />
         <Portfolio />
         <Showreel />
-        <Equipment />
-        <Experience />
-        <Awards />
-        <Clients />
-        <Testimonials />
-        <Process />
+        <Services />
+        <Craft />
+        <Record />
+        <Voices />
         <Contact />
       </main>
       <Footer />
-    </SiteReadyContext.Provider>
+    </>
   )
 }

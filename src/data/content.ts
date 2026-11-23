@@ -1,21 +1,38 @@
-export type NavSection = 'hero' | 'about' | 'skills' | 'portfolio' | 'showreel' | 'experience' | 'contact'
+import batuwaHomes from '../assets/logos/batuwa-homes.webp'
+import brewbari from '../assets/logos/brewbari.webp'
+import byd from '../assets/logos/byd.webp'
+import fonepay from '../assets/logos/fonepay.webp'
+import mahabirPalace from '../assets/logos/mahabir-palace.webp'
+import metabuzz from '../assets/logos/metabuzz-production.webp'
+import milestoneGym from '../assets/logos/milestone-gym.webp'
+import qjmotor from '../assets/logos/qjmotor.webp'
+import tvs from '../assets/logos/tvs.webp'
+import voxzWear from '../assets/logos/voxz-wear.webp'
+import yangden from '../assets/logos/yangden-thakali.webp'
+import yugaClo from '../assets/logos/yuga-clo.webp'
 
-export const navLinks: { id: NavSection; label: string }[] = [
-  { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'portfolio', label: 'Work' },
-  { id: 'showreel', label: 'Showreel' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'contact', label: 'Contact' },
+export type NavSection = 'hero' | 'about' | 'portfolio' | 'services' | 'experience' | 'contact'
+
+export const navLinks: { id: NavSection; label: string; nepali: string }[] = [
+  { id: 'about', label: 'About', nepali: 'परिचय' },
+  { id: 'portfolio', label: 'Work', nepali: 'काम' },
+  { id: 'services', label: 'Services', nepali: 'सेवा' },
+  { id: 'experience', label: 'Experience', nepali: 'अनुभव' },
+  { id: 'contact', label: 'Contact', nepali: 'सम्पर्क' },
 ]
 
-export const disciplines = ['Cinematography', 'Photography', 'Editing']
+export const hero = {
+  firstName: 'Rajiv',
+  lastName: 'Pathak',
+  statement:
+    'Films, documentaries and photographs for brands, NGOs and storytellers — shot, lit and cut by the same pair of hands.',
+  since: 2016,
+}
 
 export const stats: { target: number; label: string }[] = [
   { target: 8, label: 'Years of Experience' },
   { target: 150, label: 'Projects Completed' },
   { target: 60, label: 'Satisfied Clients' },
-  { target: 12, label: 'Awards & Recognition' },
 ]
 
 export const aboutParagraphs = [
@@ -24,115 +41,102 @@ export const aboutParagraphs = [
   "Whether I'm behind the lens or in the edit suite, my goal is the same: to create imagery that resonates, lingers, and moves people.",
 ]
 
+/** What Rajiv works on — read as a sentence in About. */
 export const aboutTags = [
-  'Documentary',
-  'Narrative Film',
-  'Commercial',
-  'Portrait',
-  'Landscape',
-  'Color Grading',
-  'Motion Graphics',
+  'documentaries',
+  'narrative films',
+  'commercials',
+  'portraits',
+  'landscapes',
+  'color grading',
+  'motion graphics',
 ]
 
 export interface SkillGroup {
   title: string
-  skills: { name: string; level: number }[]
+  /** The discipline's name in Nepali (Devanagari), used as a watermark. */
+  nepali: string
+  /** One line on what this craft means in practice. */
+  line: string
+  /** A few short tags — keep them to one or two words. */
+  tags: string[]
 }
 
 export const skillGroups: SkillGroup[] = [
   {
     title: 'Photography',
-    skills: [
-      { name: 'Portrait & editorial photography', level: 95 },
-      { name: 'Landscape & travel photography', level: 92 },
-      { name: 'Event & wedding photography', level: 86 },
-      { name: 'Studio & product photography', level: 88 },
-      { name: 'Street & documentary photography', level: 90 },
-      { name: 'Lightroom photo editing', level: 95 },
-      { name: 'Photo retouching & compositing', level: 84 },
-    ],
+    nepali: 'फोटोग्राफी',
+    line: 'People, places and products, lit with intent.',
+    tags: ['Portraits', 'Events', 'Product', 'Travel'],
   },
   {
     title: 'Cinematography',
-    skills: [
-      { name: 'Camera operation & framing', level: 96 },
-      { name: 'Lighting design & setup', level: 90 },
-      { name: 'Drone / aerial cinematography', level: 86 },
-      { name: 'Handheld & Gimbal work', level: 92 },
-      { name: 'Narrative & documentary DOP', level: 90 },
-      { name: 'Commercial video production', level: 88 },
-      { name: 'Scene blocking & composition', level: 86 },
-    ],
+    nepali: 'सिनेमाटोग्राफी',
+    line: 'Camera, light and movement for films and brands.',
+    tags: ['Lighting', 'Drone', 'Gimbal', 'Documentary'],
   },
   {
     title: 'Editing',
-    skills: [
-      { name: 'Non-linear video editing', level: 95 },
-      { name: 'Color grading & DaVinci Resolve', level: 93 },
-      { name: 'Adobe Premiere Pro', level: 95 },
-      { name: 'After Effects & motion graphics', level: 86 },
-      { name: 'Sound design & mixing', level: 80 },
-      { name: 'Visual effects (VFX)', level: 78 },
-      { name: 'Delivery & DCP packaging', level: 88 },
-    ],
+    nepali: 'सम्पादन',
+    line: 'From the first assembly to the final colour pass.',
+    tags: ['Premiere Pro', 'DaVinci', 'Sound', 'Motion'],
   },
 ]
 
-export const services: { title: string; body: string }[] = [
+export interface Service {
+  title: string
+  body: string
+  /** What the service covers — written to read inside a sentence. */
+  includes: string[]
+  /** Pre-selects this option in the contact form when "Enquire" is clicked. */
+  projectType: string
+}
+
+export const services: Service[] = [
   {
     title: 'Film & Commercial Production',
     body: 'Full-scale cinematography for films, ads, music videos, and branded content. I work as DOP or full production lead, bringing stories to life with cinematic precision.',
+    includes: ['films and shorts', 'ads and branded content', 'music videos', 'working as DOP or production lead'],
+    projectType: 'Film / Commercial',
   },
   {
     title: 'Documentary Filmmaking',
     body: 'Authentic, immersive documentary production from concept to final cut. Specializing in human stories, social issues, culture, and travel documentaries.',
+    includes: ['concept to final cut', 'human and social stories', 'culture and travel films'],
+    projectType: 'Documentary',
   },
   {
     title: 'Portrait & Event Photography',
     body: 'Professional photography for individuals, brands, weddings, and events. Every image crafted with care for light, emotion, and narrative depth.',
+    includes: ['portraits and personal branding', 'weddings', 'events'],
+    projectType: 'Photography Session',
   },
   {
     title: 'Post-Production & Color',
     body: 'End-to-end editing, color grading, VFX, and sound design. Polished, broadcast-ready content that stands out on every screen.',
+    includes: ['editing', 'color grading', 'VFX', 'sound design'],
+    projectType: 'Post-Production / Editing',
   },
   {
     title: 'Aerial / Drone Coverage',
     body: 'Licensed drone operator providing cinematic aerial footage for films, tourism boards, real estate, and large-scale events.',
+    includes: ['licensed drone operation', 'film and tourism work', 'real estate', 'large events'],
+    projectType: 'Aerial / Drone',
   },
   {
     title: 'Photography Workshops',
     body: 'One-on-one or group mentorship sessions covering composition, lighting, camera craft, and storytelling — from beginner to advanced.',
+    includes: ['one-on-one or group sessions', 'composition and lighting', 'beginner to advanced levels'],
+    projectType: 'Workshop / Mentorship',
   },
 ]
 
-export interface GearGroup {
-  index: string
-  title: string
-  items: { name: string; spec: string }[]
+export const showreel = {
+  title: 'Rajiv Pathak — 2024 Showreel',
+  duration: '04:32 · 4K',
+  /** YouTube, Vimeo or .mp4 link. Leave empty to show "coming soon" on play. */
+  videoUrl: '',
 }
-
-export const gear: GearGroup[] = [
-  {
-    index: '01 — Body',
-    title: 'Camera',
-    items: [
-      { name: 'Sony FX6', spec: 'Full-Frame Cinema' },
-      { name: 'Sony FX3', spec: 'Compact Cinema' },
-      { name: 'Canon EOS R5', spec: '8K Stills / Video' },
-      { name: 'Blackmagic Pocket 6K', spec: 'RAW Cinema' },
-    ],
-  },
-  {
-    index: '02 — Glass',
-    title: 'Lens',
-    items: [
-      { name: 'Sony G Master', spec: '24–70mm ƒ/2.8' },
-      { name: 'Sigma Art', spec: '35mm ƒ/1.4' },
-      { name: 'Canon RF', spec: '85mm ƒ/1.2L' },
-      { name: 'Laowa Ultra Wide', spec: '12mm ƒ/2.8' },
-    ],
-  },
-]
 
 export const experience: { years: string; role: string; company: string; body: string }[] = [
   {
@@ -161,63 +165,81 @@ export const experience: { years: string; role: string; company: string; body: s
   },
 ]
 
-export const awards: { title: string; org: string; year: string }[] = [
-  { title: 'Best Cinematography', org: 'Nepal International Film Festival — Short Film Category', year: '2023' },
-  { title: 'Excellence in Documentary Photography', org: 'South Asian Photography Awards', year: '2022' },
-  { title: "Editor's Choice — Commercial Film", org: 'Kathmandu Ad Film Awards', year: '2021' },
-  { title: 'Featured Artist', org: 'National Geographic Traveler — Nepal Edition', year: '2020' },
+/** Who the work has been for, grouped by industry — every brand here is in `clients`. */
+export const industries: { sector: string; brands: string[] }[] = [
+  { sector: 'Automotive', brands: ['BYD', 'TVS Motor', 'QJMotor'] },
+  { sector: 'Hospitality & food', brands: ['YangDen Thakali', 'Brewbari', 'BaTuwa Homes', 'Mahabir Palace'] },
+  { sector: 'Fashion', brands: ['VOXZ Wear', 'Yuga.clo'] },
+  { sector: 'Fintech', brands: ['Fonepay'] },
+  { sector: 'Fitness', brands: ['Milestone Gym'] },
+  { sector: 'Production', brands: ['Metabuzz Production'] },
 ]
 
-export const clients = [
-  'Nepal Tourism Board',
-  'Himalayan Bank',
-  'Yak & Yeti Hotels',
-  'CG Corp',
-  'UNICEF Nepal',
-  'WWF Nepal',
-  'Ncell',
-  'Nepal Airlines',
+/**
+ * Clients shown in the scrolling logo strip. Logos are cornsilk on transparent
+ * PNGs (src/assets/logos) so they sit quietly on the dark table — to use an
+ * official file, export it in a single light colour and keep the same filename.
+ */
+export const clients: { name: string; logo: string }[] = [
+  { name: 'BYD', logo: byd },
+  { name: 'TVS Motor', logo: tvs },
+  { name: 'Fonepay', logo: fonepay },
+  { name: 'QJMotor', logo: qjmotor },
+  { name: 'VOXZ Wear', logo: voxzWear },
+  { name: 'Yuga.clo', logo: yugaClo },
+  { name: 'Brewbari', logo: brewbari },
+  { name: 'YangDen Thakali', logo: yangden },
+  { name: 'BaTuwa Homes', logo: batuwaHomes },
+  { name: 'Milestone Gym', logo: milestoneGym },
+  { name: 'Metabuzz Production', logo: metabuzz },
+  { name: 'Mahabir Palace', logo: mahabirPalace },
 ]
 
-export const testimonials: { quote: string; initials: string; name: string; role: string }[] = [
+/**
+ * DRAFT QUOTES — the names and companies are real, but the wording is a
+ * placeholder. Replace each quote with the client's own words (or get their OK)
+ * before publishing.
+ */
+export const testimonials: { quote: string; name: string; company: string; logo: string }[] = [
   {
     quote:
-      "Rajiv has an extraordinary eye for storytelling. His cinematography on our documentary brought out emotions we didn't even expect. Truly world-class talent.",
-    initials: 'PS',
-    name: 'Priya Sharma',
-    role: 'Film Director, Kathmandu',
+      'Rajiv is the DOP you want on a tight production — calm on set, quick with light, and his footage makes the edit easy.',
+    name: 'Binay Wagle',
+    company: 'Metabuzz Production',
+    logo: metabuzz,
   },
   {
     quote:
-      'Working with Rajiv was seamless. His ability to light a scene perfectly and capture genuine moments is unmatched. Our campaign photos exceeded every expectation.',
-    initials: 'AJ',
-    name: 'Ankit Joshi',
-    role: 'Creative Director, CG Corp',
+      'He captured the energy of our gym exactly the way we wanted. Those photos and reels are now the face of Milestone online.',
+    name: 'Sudeep Saru Magar',
+    company: 'Milestone Gym',
+    logo: milestoneGym,
   },
   {
     quote:
-      "Rajiv's editing turned our raw footage into something cinematic and powerful. His color grading alone elevated the entire film. We'll definitely work together again.",
-    initials: 'SR',
-    name: 'Sita Rana',
-    role: 'Producer, Himalayan Films',
+      'The photos show BaTuwa just as it feels to stay here — warm and welcoming, without overdoing it. Exactly what we needed.',
+    name: 'Yan Itani',
+    company: 'BaTuwa Homes',
+    logo: batuwaHomes,
   },
 ]
 
-export const processSteps: { title: string; body: string }[] = [
-  { title: 'Discovery', body: 'Understanding your vision, goals, and story before anything else.' },
-  { title: 'Pre-Production', body: 'Planning, storyboarding, location scouting, and crew assembly.' },
-  { title: 'Production', body: 'Capturing with precision, creativity, and technical mastery.' },
-  { title: 'Post & Delivery', body: 'Editing, color, sound, and a polished final deliverable.' },
-]
+export const contact = {
+  email: 'prajiv95@gmail.com',
+  /** Shown as-is; becomes a tap-to-call link once it's a real number. */
+  phone: '+977 9865052200',
+  location: 'Kathmandu, Nepal',
+  availability: 'Global Projects',
+}
 
-export const contactDetails: { label: string; value: string }[] = [
-  { label: 'Location', value: 'Kathmandu, Nepal' },
-  { label: 'Email', value: 'rajiv@rajivpathak.com' },
-  { label: 'Phone', value: '+977 98XX XXX XXX' },
-  { label: 'Available For', value: 'Worldwide Projects' },
-]
+export type SocialIcon = 'instagram' | 'whatsapp' | 'linkedin'
 
-export const socials = ['IG', 'YT', 'VM', 'IN', 'BE']
+/** Profiles shown as icon links in Contact. */
+export const socials: { icon: SocialIcon; name: string; handle: string; href: string }[] = [
+  { icon: 'instagram', name: 'Instagram', handle: '@photographstoheal', href: 'https://www.instagram.com/photographstoheal/' },
+  { icon: 'whatsapp', name: 'WhatsApp', handle: '+977 9865052200', href: 'https://wa.me/9779865052200' },
+  { icon: 'linkedin', name: 'LinkedIn', handle: 'Rajiv Pathak', href: 'https://np.linkedin.com/in/rajiv-pathak-3a4ab0382' },
+]
 
 export const projectTypes = [
   'Film / Commercial',

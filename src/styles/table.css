@@ -1,0 +1,284 @@
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   THE LIGHT TABLE
+   The page is a cinematographer's working table (Black Forest). Content sits on
+   it as physical things: paper sheets, taped prints, film strips, notes — marked
+   up in grease pencil (Sunlit Clay on dark, Copperwood on paper).
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* ── Table surface: faint grain + vignette, fixed so it reads as one surface ── */
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(120% 80% at 50% 0%,transparent 55%,rgba(10,14,6,.45) 100%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+}
+
+.table-section{position:relative;padding:clamp(88px,11vw,150px) clamp(20px,6vw,96px)}
+
+/* ── Paper: handmade Nepali Lokta sheets lying on the table ──
+   Warm, uneven pulp with visible fibres and bark flecks, a deckled (torn) edge,
+   and a Dhaka-style printed border band top and bottom. The sheet itself is drawn
+   on ::after behind the content so the edge filter never touches the text. */
+.paper{--lokta:#f6eed3;position:relative;isolation:isolate;background:transparent;color:var(--body);
+  box-shadow:0 30px 60px -28px rgba(10,14,6,.75)}
+.paper::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    url("../assets/textures/dhaka-band.svg") 0 9px/24px 12px repeat-x,
+    url("../assets/textures/dhaka-band.svg") 0 calc(100% - 9px)/24px 12px repeat-x,
+    url("../assets/textures/lokta-fibres.svg") 0 0/360px 360px,
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .52 0 0 0 0 .33 0 0 0 .32 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E") 0 0/400px 400px,
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .3 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E") 0 0/200px 200px,
+    var(--lokta);
+  filter:url(#deckle) drop-shadow(0 1.5px 1.5px rgba(10,14,6,.3))}
+/* Small sheets (testimonial notes): no border band, it would crowd the text */
+.paper.note::after{background-position:-999px -999px,-999px -999px,0 0,0 0,0 0}
+
+/* Masking tape — two translucent strips holding a sheet or print down */
+.tape::before,.tape-r::before{content:'';position:absolute;z-index:3;width:96px;height:26px;top:-12px;left:28px;
+  background:rgba(222,214,170,.62);box-shadow:0 1px 2px rgba(10,14,6,.18);transform:rotate(-4deg);
+  clip-path:polygon(2% 8%,98% 0,100% 92%,0 100%)}
+.tape-r::before{left:auto;right:28px;transform:rotate(5deg)}
+
+/* ── Grease pencil marks (SVG, drawn with pathLength=1) ── */
+.grease{position:absolute;pointer-events:none;overflow:visible;fill:none;stroke:currentColor;
+  stroke-linecap:round;stroke-linejoin:round;filter:url(#grease-rough)}
+/* Hidden until drawn — opacity too, because round caps paint a dot even at zero length. */
+.grease path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;
+  transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1),opacity 0s linear .8s}
+.grease.on path,.cs-frame:is(:hover,:focus-visible) .grease path{stroke-dashoffset:0;opacity:1;
+  transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1),opacity 0s}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;padding:15px 26px;border-radius:4px;
+  font-family:var(--font-sans);font-size:16px;font-weight:600;line-height:1;cursor:pointer;
+  background:var(--btn);color:var(--btn-fg);transition:background .25s,color .25s,transform .25s}
+.btn:hover{background:var(--btn-hover);color:var(--btn-hover-fg);transform:translateY(-1px)}
+.btn-ghost{display:inline-flex;align-items:center;gap:.6em;padding:14px 4px;font-size:16px;font-weight:500;cursor:pointer;
+  color:var(--strong);background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:color .25s,background-size .35s}
+.btn-ghost:hover{color:var(--accent);background-size:0 1px}
+.btn-line{display:inline-flex;align-items:center;justify-content:center;gap:.6em;padding:13.5px 24px;border-radius:4px;
+  font-family:var(--font-sans);font-size:16px;font-weight:600;line-height:1;cursor:pointer;color:var(--strong);
+  border:1.5px solid var(--accent-ui);transition:background .25s,color .25s,border-color .25s,transform .25s}
+.btn-line:hover{background:var(--accent-ui);border-color:var(--accent-ui);color:var(--on-accent);transform:translateY(-1px)}
+
+/* ── Film strip: sprocket holes top & bottom, frames between ── */
+.strip{--hole:rgba(254,250,224,.85);position:relative;background:var(--forest-deep);padding:22px 0}
+.strip::before,.strip::after{content:'';position:absolute;left:0;right:0;height:12px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Crect x='6' y='1' width='10' height='10' rx='2' fill='%23fefae0' fill-opacity='.82'/%3E%3C/svg%3E");
+  background-size:22px 12px;background-repeat:repeat-x}
+.strip::before{top:5px}.strip::after{bottom:5px}
+.strip-frames{display:flex;gap:8px;padding:0 8px}
+.strip-frame{position:relative;flex:none;aspect-ratio:3/2;overflow:visible}
+.strip-frame>.img{position:absolute;inset:0;overflow:hidden}
+.edge-print{position:absolute;left:0;right:0;font:600 9px/1 var(--font-sans);letter-spacing:.18em;color:var(--sunlit-clay);
+  display:flex;justify-content:space-between;padding:0 14px;pointer-events:none;white-space:nowrap}
+
+/* ── HERO ── */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+  padding:120px clamp(20px,6vw,96px) 48px}
+.hero-glow{position:absolute;right:-10vw;top:12%;width:70vw;height:70vh;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(221,161,94,.22),rgba(221,161,94,.07) 55%,transparent);filter:blur(8px)}
+/* A lens aperture lying on the table behind the name (see HeroIris.tsx) */
+.hero-iris{position:absolute;z-index:0;left:clamp(-140px,-6vw,-20px);top:50%;translate:0 -50%;
+  width:clamp(420px,50vw,760px);aspect-ratio:1;pointer-events:none;overflow:visible;transition:opacity 1.2s ease}
+.hero.is-waiting .hero-iris{opacity:0}
+.hero-iris-blades{fill:var(--olive-leaf);fill-opacity:.2}
+.hero-iris-seams{fill:none;stroke:var(--olive-leaf);stroke-opacity:.55;stroke-width:.8}
+.hero-iris-rim{fill:none;stroke:var(--olive-leaf);stroke-opacity:.45;stroke-width:.8}
+.hero-iris-tick{stroke:var(--olive-leaf);stroke-opacity:.6;stroke-width:.8}
+.hero-iris-num{font:600 9px var(--font-sans);fill:var(--olive-leaf);fill-opacity:.8;text-anchor:middle;dominant-baseline:middle;letter-spacing:.04em}
+.hero-iris-notch{fill:var(--sunlit-clay)}
+.hero-name{font:600 clamp(72px,11.5vw,184px)/.86 var(--font-display);letter-spacing:-.025em;color:var(--cornsilk)}
+.hero-strip{position:absolute;z-index:2;right:-8vw;top:50%;width:min(64vw,1060px);translate:0 -50%;rotate:-6deg;
+  transition:transform 1.3s cubic-bezier(.16,1,.3,1),opacity 1s ease}
+.hero-strip .strip-frame{width:calc((100% - 40px) / 4.2)}
+.hero.is-waiting .hero-strip{transform:translateX(40vw);opacity:0}
+.hero-pick-note{position:absolute;color:var(--sunlit-clay);font-size:26px;rotate:-4deg;white-space:nowrap;
+  transition:opacity .5s ease 1.9s}
+.hero.is-waiting .hero-pick-note{opacity:0;transition:none}
+.hero-intro>*{transition:opacity .9s ease,transform 1s cubic-bezier(.16,1,.3,1)}
+.hero.is-waiting .hero-intro>*{opacity:0;transform:translateY(18px);transition:none}
+.hero-intro>:nth-child(2){transition-delay:.12s}.hero-intro>:nth-child(3){transition-delay:.2s}.hero-intro>:nth-child(4){transition-delay:.28s}
+
+@media (width < 64rem){
+  .hero{justify-content:flex-start;padding-top:110px}
+  .hero-intro{order:1}
+  .hero-strip{order:2;position:relative;right:auto;top:auto;translate:none;width:150%;margin:56px 0 72px -12%;rotate:-4deg}
+  .hero-foot{order:3}
+  .hero-pick-note{font-size:22px}
+  .hero-strip .strip-frame{width:calc((100% - 40px) / 4.4)}
+  .hero-iris{top:70px;left:auto;right:-28vw;translate:none;width:min(105vw,560px);opacity:.75}
+}
+
+/* ── ABOUT: taped print + handwritten notes ── */
+.about-grid{display:grid;align-items:start;column-gap:clamp(40px,7vw,120px);
+  grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;
+  grid-template-areas:"print title" "print story"}
+@media (width < 64rem){
+  .about-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:40px;
+    grid-template-areas:"title" "print" "story"}
+}
+.print{position:relative;background:var(--cornsilk);padding:14px 14px 64px;rotate:-2.5deg;
+  box-shadow:0 2px 3px rgba(10,14,6,.3),0 30px 60px -20px rgba(10,14,6,.75);transition:rotate .6s cubic-bezier(.16,1,.3,1)}
+.print:hover{rotate:-1deg}
+.print img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:18% 50%;filter:saturate(.9) contrast(1.02)}
+.tally{rotate:-3deg}
+.tally li{position:relative;padding-left:38px}
+
+/* ── WORK: the contact sheet ── */
+.contact-sheet{background:var(--forest-deep);padding:clamp(18px,2.5vw,34px)}
+.cs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:34px}
+.cs-cell{position:relative;display:flex;flex-direction:column}
+.cs-strip{position:relative;background:#0f160a;padding:24px 4px}
+.cs-strip::before,.cs-strip::after{content:'';position:absolute;left:0;right:0;height:12px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Crect x='6' y='1' width='10' height='10' rx='2' fill='%23fefae0' fill-opacity='.8'/%3E%3C/svg%3E");
+  background-size:22px 12px;background-repeat:repeat-x}
+.cs-strip::before{top:6px}.cs-strip::after{bottom:6px}
+.cs-strip .edge-print{top:-1px;height:6px;align-items:flex-end;font-size:8px}
+.cs-frame{position:relative;display:block;width:100%;aspect-ratio:3/2;cursor:pointer}
+.cs-frame .img{position:absolute;inset:0;overflow:hidden}
+.cs-frame .img>span{position:absolute;inset:0;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .5s}
+.cs-frame:hover .img>span,.cs-frame:focus-visible .img>span{transform:scale(1.07)}
+.cs-frame .grease{inset:-16% -9%;width:118%;height:132%;color:var(--sunlit-clay)}
+.cs-grid:has(.cs-frame:hover) .cs-cell:not(:has(.cs-frame:hover)) .img>span{filter:brightness(.55) saturate(.7)}
+.cs-caption{padding:14px 4px 0}
+@media (width < 75rem){.cs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (width < 56rem){.cs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Phones: the contact sheet becomes one long strip you swipe through */
+.cs-swipe{display:none}
+.cs-arrow{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;cursor:pointer;color:var(--strong);
+  border:1.5px solid var(--line-strong);transition:background .2s,color .2s}
+.cs-arrow:hover{background:var(--black-forest);color:var(--cornsilk)}
+.cs-arrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (width < 40rem){
+  .cs-swipe{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+  .cs-swipe p{rotate:-2deg}
+  .contact-sheet{padding:18px 0}
+  .cs-grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+    padding:30px 18px 4px;scroll-padding-inline:18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cs-grid::-webkit-scrollbar{display:none}
+  .cs-cell{flex:0 0 80%;scroll-snap-align:start}
+  .cs-grid{cursor:grab;touch-action:pan-x pan-y}
+  .cs-grid.is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+  .cs-grid.is-dragging .cs-frame{pointer-events:none}
+}
+
+.filter-btn{position:relative;padding:4px 2px;cursor:pointer;font-size:16px;color:var(--muted);transition:color .2s}
+.filter-btn:hover{color:var(--strong)}
+.filter-btn[aria-pressed=true]{color:var(--strong);font-weight:600}
+.filter-btn .grease{left:-6%;bottom:-10px;width:112%;height:14px;color:var(--copperwood)}
+
+/* ── SERVICES: rate card with a print that appears on hover ── */
+.svc{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:16px 48px;align-items:start;
+  padding:36px 0 46px;border-top:1px solid var(--line)}
+.svc:last-child{border-bottom:1px solid var(--line)}
+.svc-title{font:600 clamp(28px,3vw,42px)/1.05 var(--font-display);letter-spacing:-.01em;color:var(--strong);transition:translate .5s cubic-bezier(.16,1,.3,1)}
+.svc:hover .svc-title{translate:10px 0}
+.svc-thumb{position:absolute;z-index:4;left:6px;top:calc(100% + 10px);width:132px;aspect-ratio:3/2;pointer-events:none;
+  background:var(--cornsilk);padding:6px 6px 18px;box-shadow:0 1px 2px rgba(10,14,6,.2),0 18px 36px -12px rgba(10,14,6,.5);
+  opacity:0;rotate:-5deg;scale:.85;transform-origin:20% 0;transition:opacity .3s,scale .45s cubic-bezier(.16,1,.3,1),rotate .45s cubic-bezier(.16,1,.3,1)}
+.svc-thumb>span{display:block;width:100%;height:100%}
+@media (hover:hover){.svc:hover .svc-thumb{opacity:1;scale:1;rotate:-2deg}}
+.svc-cta{padding:11px 18px;border:1.5px solid var(--line-strong);border-radius:4px;font-size:15px;font-weight:600;color:var(--strong);
+  white-space:nowrap;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.svc-cta:hover,.svc-cta:focus-visible{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}
+@media (width < 64rem){
+  .svc{grid-template-columns:1fr auto;gap:12px 24px}
+  .svc>.svc-body{grid-column:1/-1;grid-row:2}
+  .svc-thumb{display:none}
+}
+
+/* ── CRAFT: discipline cards (tilt on hover) with Devanagari watermark ── */
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+.skill-card{position:relative;overflow:hidden;padding:40px 36px 44px;border-radius:6px;cursor:default;
+  background:color-mix(in srgb,var(--forest-deep) 78%,transparent);border:1px solid var(--line);backdrop-filter:blur(2px);
+  transform-style:preserve-3d;transition:background .35s,box-shadow .5s cubic-bezier(.16,1,.3,1),border-color .35s,transform .5s cubic-bezier(.16,1,.3,1)}
+.skill-card.tilting{transition:background .35s,box-shadow .5s cubic-bezier(.16,1,.3,1),border-color .35s}
+.skill-card::after{content:attr(data-deva);position:absolute;right:-4px;bottom:-14px;font:700 58px/1 var(--font-display);
+  color:color-mix(in srgb,var(--sunlit-clay) 9%,transparent);pointer-events:none;white-space:nowrap;
+  transition:color .5s,translate .6s cubic-bezier(.16,1,.3,1)}
+.skill-card[data-mready]:hover{border-color:color-mix(in srgb,var(--sunlit-clay) 45%,transparent);
+  box-shadow:0 30px 60px -20px rgba(10,14,6,.8)}
+.skill-card[data-mready]:hover::after{color:color-mix(in srgb,var(--sunlit-clay) 18%,transparent);translate:-10px -4px}
+.skill-card{display:flex;flex-direction:column;padding:30px 32px 76px}
+.skill-top{display:flex;align-items:flex-start;justify-content:space-between;padding-bottom:40px}
+.skill-icon svg{width:40px;height:40px;fill:none;stroke:var(--sunlit-clay);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  transition:translate .5s cubic-bezier(.16,1,.3,1)}
+.skill-card[data-mready]:hover .skill-icon svg{translate:0 -3px}
+.skill-num{position:relative;z-index:1;font:600 11px/1 var(--font-sans);letter-spacing:.22em;color:var(--sunlit-clay);opacity:.8}
+.skill-card h3{font:600 clamp(30px,2.6vw,38px)/1 var(--font-display);color:var(--strong)}
+.skill-line{margin-top:12px;max-width:28ch;font-size:17px;line-height:1.55;color:var(--muted)}
+.skill-tags{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.skill-tags li{padding:5px 12px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--body);
+  border:1px solid color-mix(in srgb,var(--sunlit-clay) 32%,transparent);transition:border-color .3s,color .3s}
+.skill-card[data-mready]:hover .skill-tags li{border-color:color-mix(in srgb,var(--sunlit-clay) 60%,transparent)}
+@media (width < 56rem){.skill-top{padding-bottom:28px}}
+@media (width < 56rem){.skills-grid{grid-template-columns:1fr}}
+
+/* ── VOICES: notes pinned to the table ── */
+.note{rotate:var(--r,-1.5deg);transition:rotate .5s cubic-bezier(.16,1,.3,1),translate .5s cubic-bezier(.16,1,.3,1)}
+.note:hover{rotate:0deg;translate:0 -6px}
+
+/* ── Client logos: slow, endless strip (pauses on hover / focus / button) ── */
+.marquee{overflow:hidden;padding:6px 0;
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;width:max-content;animation:marquee 72s linear infinite}
+.marquee-item{flex:none;display:flex;align-items:center;padding-right:clamp(56px,7vw,112px)}
+.marquee-item img{display:block;height:clamp(52px,5.5vw,76px);width:auto;max-width:clamp(190px,20vw,280px);object-fit:contain;opacity:.82;
+  filter:drop-shadow(0 6px 14px rgba(10,14,6,.35));transition:opacity .3s,transform .4s cubic-bezier(.16,1,.3,1)}
+.marquee-item:hover img{opacity:1;transform:translateY(-3px) scale(1.04)}
+.marquee:is(:hover,:focus-visible) .marquee-track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ── Social links: icon chips ── */
+.social-chip{display:inline-flex;align-items:center;gap:10px;padding:9px 18px 9px 9px;border-radius:999px;
+  font-size:16px;font-weight:600;color:var(--strong);border:1.5px solid var(--line-strong);
+  transition:border-color .25s,color .25s,background .25s,transform .25s}
+.social-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  background:var(--sunlit-clay);color:var(--forest-deep);transition:background .25s,transform .4s cubic-bezier(.16,1,.3,1)}
+.social-icon svg{width:18px;height:18px}
+.social-chip:hover{border-color:var(--sunlit-clay);color:var(--sunlit-clay);transform:translateY(-2px)}
+.social-chip:hover .social-icon{transform:rotate(-8deg)}
+
+/* ── CONTACT: lined-paper fields ── */
+.field{display:flex;flex-direction:column;gap:2px}
+.field label{font-size:14px;font-weight:600;color:var(--strong)}
+.field :is(input,select,textarea){width:100%;background:transparent;border:0;border-bottom:1.5px solid var(--line-strong);
+  padding:10px 2px;font:400 17px/1.4 var(--font-sans);color:var(--strong);outline:none;border-radius:0;transition:border-color .2s}
+.field :is(input,select,textarea):focus{border-bottom-color:var(--copperwood);border-bottom-width:2.5px;padding-bottom:9px}
+.field :is(input,select,textarea):user-invalid{border-bottom-color:var(--copperwood)}
+.field textarea{resize:vertical;min-height:120px;
+  background:repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px);line-height:34px;padding-top:0}
+.field select{appearance:none;cursor:pointer;padding-right:28px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23606c38' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") right 4px center/12px 8px no-repeat}
+.field ::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+
+.reel-box{border-radius:2px}
+
+@media (prefers-reduced-motion: reduce){
+  .hero.is-waiting .hero-strip,.hero.is-waiting .hero-intro>*,.hero.is-waiting .hero-pick-note{opacity:1;transform:none}
+  .grease path,.grease.on path{transition:none}
+}
+
+/* ── Logo: on hover the shutter clicks and the iris opens ── */
+.logo-iris{transition:r .45s cubic-bezier(.16,1,.3,1)}
+.logo-shutter{transition:translate .15s ease}
+.logo-btn:hover .logo-iris,.logo-btn:focus-visible .logo-iris{r:5.5px}
+.logo-btn:hover .logo-shutter,.logo-btn:focus-visible .logo-shutter{translate:0 2px}
+
+/* Client logos are cream on transparent; on paper, ink them dark */
+.note-logo{flex:none;height:48px;width:auto;max-width:96px;object-fit:contain;filter:brightness(0);opacity:.72}
+
+/* ── Contact: project-type chips + copy icon ── */
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 16px;border-radius:999px;cursor:pointer;user-select:none;
+  font:500 15px/1 var(--font-sans);color:var(--body);border:1.5px solid var(--line-strong);
+  background:color-mix(in srgb,var(--cornsilk) 70%,transparent);transition:border-color .2s,background .2s,color .2s,transform .15s}
+.chip:hover{background:color-mix(in srgb,var(--olive-leaf) 14%,var(--cornsilk));transform:translateY(-1px)}
+.chip:active{transform:translateY(0)}
+.chip[aria-pressed=true]{background:var(--black-forest);border-color:var(--black-forest);color:var(--cornsilk)}
+.chip svg{width:14px;height:14px;fill:none;stroke:var(--sunlit-clay);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chip:focus-visible{outline:2px solid var(--copperwood);outline-offset:2px}
+.copy-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;cursor:pointer;color:var(--sunlit-clay);
+  border:1.5px solid color-mix(in srgb,var(--sunlit-clay) 45%,transparent);transition:border-color .2s,background .2s,color .2s,transform .2s}
+.copy-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.copy-btn:hover{border-color:var(--sunlit-clay);transform:translateY(-1px)}
+.copy-btn.is-copied{background:var(--sunlit-clay);border-color:var(--sunlit-clay);color:var(--forest-deep)}

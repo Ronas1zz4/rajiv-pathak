@@ -1,64 +1,213 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
-import { portfolio, type PortfolioItem } from '../../data/portfolio'
-import { useInView } from '../../hooks/useInView'
-import { cx } from '../../lib/cx'
-import { Reveal } from '../ui/Reveal'
-import { SectionHeading } from '../ui/SectionHeading'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { portfolio, portfolioFilters, type PortfolioItem, type PortfolioKind } from '../../data/portfolio'
+import { Grease } from '../ui/Grease'
+import { SectionTitle } from '../ui/SectionTitle'
 import { Lightbox } from './Lightbox'
 
-function Slide({ item, index, onOpen }: { item: PortfolioItem; index: number; onOpen: () => void }) {
-  const [ref, inView] = useInView<HTMLButtonElement>({ threshold: 0.1 })
-  const [visible, setVisible] = useState(false)
+type Filter = PortfolioKind | 'all'
 
-  // Stagger across each row of three.
+/** Frames shown before "Show all" — three full strips on a wide screen. */
+const INITIAL_COUNT = 12
+
+const counts = portfolio.reduce<Record<string, number>>((acc, item) => {
+  acc[item.kind] = (acc[item.kind] ?? 0) + 1
+  return acc
+}, {})
+
+/**
+ * On phones the sheet is a sideways strip. Touch swiping is native; this adds
+ * press-and-drag for a mouse (or a desktop browser in phone view), and keeps a
+ * drag from also opening the frame under the pointer.
+ */
+function useDragScroll(ref: RefObject<HTMLUListElement | null>) {
   useEffect(() => {
-    if (!inView) return
-    const id = window.setTimeout(() => setVisible(true), (index % 3) * 90)
-    return () => clearTimeout(id)
-  }, [inView, index])
+    const el = ref.current
+    if (!el) return
+    let startX = 0
+    let startLeft = 0
+    let id: number | null = null
+    let moved = false
 
+    const down = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || el.scrollWidth <= el.clientWidth) return
+      id = e.pointerId
+      startX = e.clientX
+      startLeft = el.scrollLeft
+      moved = false
+    }
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== id) return
+      const dx = e.clientX - startX
+      if (!moved && Math.abs(dx) > 5) {
+        moved = true
+        el.classList.add('is-dragging')
+        el.setPointerCapture(e.pointerId)
+      }
+      if (moved) el.scrollLeft = startLeft - dx
+    }
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== id) return
+      id = null
+      if (!moved) return
+      el.classList.remove('is-dragging')
+      // Let snap settle on the nearest frame.
+      const cell = el.querySelector<HTMLElement>('.cs-cell')
+      if (cell) {
+        const step = cell.offsetWidth + 10
+        el.scrollTo({ left: Math.round(el.scrollLeft / step) * step, behavior: 'smooth' })
+      }
+    }
+    const click = (e: MouseEvent) => {
+      if (moved) {
+        e.preventDefault()
+        e.stopPropagation()
+        moved = false
+      }
+    }
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', up)
+    el.addEventListener('pointercancel', up)
+    el.addEventListener('click', click, true)
+    return () => {
+      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', up)
+      el.removeEventListener('pointercancel', up)
+      el.removeEventListener('click', click, true)
+    }
+  }, [ref])
+}
+
+interface FrameProps {
+  item: PortfolioItem
+  frame: number
+  onOpen: () => void
+}
+
+function Frame({ item, frame, onOpen }: FrameProps) {
+  const n = String(frame).padStart(2, '0')
   return (
-    <button
-      type="button"
-      ref={ref}
-      className={cx('pf-slide', visible && 'vis')}
-      style={{ '--ar': item.aspect } as CSSProperties}
-      onClick={onOpen}
-      aria-label={`${item.title} — ${item.category}`}
-    >
-      <div className="pf-img" style={{ background: item.background }} />
-      <div className="pf-frame" />
-      <div className="pf-fr-num">Fr. {String(index + 1).padStart(3, '0')}</div>
-      <div className="pf-overlay">
-        <div className="pf-name">{item.title}</div>
-        <div className="pf-slide-cat">{item.category}</div>
+    <li className="cs-cell">
+      <div className="cs-strip">
+        <span className="edge-print" aria-hidden="true">
+          <span>{n}</span>
+          <span>{n}A</span>
+        </span>
+        <button type="button" className="cs-frame" onClick={onOpen} aria-label={`Open ${item.title}, ${item.category}`}>
+          <span className="img">
+            <span style={{ background: item.background }} />
+          </span>
+          {/* Circled in grease pencil on hover/focus only (see .cs-frame:hover .grease in CSS) */}
+          <Grease shape="circle" on={false} />
+        </button>
       </div>
-    </button>
+      <div className="cs-caption">
+        <div className="font-display text-[19px] leading-[1.25] font-medium text-strong">{item.title}</div>
+        <div className="mt-0.5 text-[14px] text-muted">{item.category}</div>
+      </div>
+    </li>
   )
 }
 
+/** Work — laid out as a contact sheet: film strips of frames, marked up in grease pencil. */
 export function Portfolio() {
+  const [filter, setFilter] = useState<Filter>('all')
+  const [expanded, setExpanded] = useState(false)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const onChange = useCallback((i: number | null) => setOpenIndex(i), [])
 
+  const items = useMemo(
+    () =>
+      portfolio
+        .map((item, i) => ({ item, frame: i + 1 }))
+        .filter(({ item }) => filter === 'all' || item.kind === filter),
+    [filter],
+  )
+  const stripRef = useRef<HTMLUListElement>(null)
+  useDragScroll(stripRef)
+  const nudge = (dir: 1 | -1) => {
+    const el = stripRef.current
+    const cell = el?.querySelector<HTMLElement>('.cs-cell')
+    if (el && cell) el.scrollBy({ left: dir * (cell.offsetWidth + 10), behavior: 'smooth' })
+  }
+  const lightboxItems = useMemo(() => items.map((x) => x.item), [items])
+  const truncated = filter === 'all' && !expanded && items.length > INITIAL_COUNT
+  const shown = truncated ? items.slice(0, INITIAL_COUNT) : items
+
   return (
-    <section id="portfolio" className="bg-dark">
-      <SectionHeading className="pf-header" label="Selected Work" title="Portfolio" split drawLine />
-      <div className="pf-sticky">
-        <Reveal className="pf-meta-row">
-          <p className="pf-meta-line">
-            A curated sequence spanning portraiture, landscape, film and aerial work — frames pulled from a decade
-            behind the lens across Nepal and beyond.
+    <section id="portfolio" className="table-section">
+      <div className="paper theme-light mx-auto max-w-[1440px] p-[clamp(18px,3vw,48px)]">
+        <SectionTitle title="Selected work" nepali="काम" className="mb-0">
+          {portfolio.length} frames from a decade behind the lens — portraits, landscapes, films and aerials from Nepal
+          and beyond. Open any frame to see it large.
+        </SectionTitle>
+
+        <div className="mt-8 mb-7 flex flex-wrap items-center gap-x-6 gap-y-2" role="group" aria-label="Filter frames">
+          <span className="text-[15px] text-muted">Show</span>
+          {portfolioFilters
+            .filter((f) => f.kind === 'all' || counts[f.kind])
+            .map((f) => {
+              const active = filter === f.kind
+              return (
+                <button
+                  key={f.kind}
+                  type="button"
+                  className="filter-btn"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setFilter(f.kind)
+                    setExpanded(false)
+                  }}
+                >
+                  {f.label}
+                  <span className="ml-1 text-[12px] text-muted">
+                    {f.kind === 'all' ? portfolio.length : counts[f.kind]}
+                  </span>
+                  <Grease shape="underline" on={active} />
+                </button>
+              )
+            })}
+        </div>
+
+        <div className="cs-swipe">
+          <p className="hand text-[22px] text-olive" aria-hidden="true">
+            swipe the strip
           </p>
-          <div className="pf-meta-count">{portfolio.length} Frames</div>
-        </Reveal>
-        <div className="pf-grid">
-          {portfolio.map((item, i) => (
-            <Slide key={item.title} item={item} index={i} onOpen={() => setOpenIndex(i)} />
-          ))}
+          <div className="flex gap-2">
+            <button type="button" className="cs-arrow" onClick={() => nudge(-1)} aria-label="Previous frames">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <button type="button" className="cs-arrow" onClick={() => nudge(1)} aria-label="Next frames">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div className="contact-sheet theme-dark">
+          <ul ref={stripRef} className="cs-grid" key={filter}>
+            {shown.map(({ item, frame }, i) => (
+              <Frame key={item.title} item={item} frame={frame} onOpen={() => setOpenIndex(i)} />
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+          <p className="hand text-[24px] text-olive" aria-live="polite">
+            {items.length} {items.length === 1 ? 'frame' : 'frames'}
+            {truncated ? `, ${shown.length} on this sheet` : ''}
+          </p>
+          {truncated && (
+            <button type="button" className="svc-cta" onClick={() => setExpanded(true)}>
+              Show all {items.length} frames
+            </button>
+          )}
         </div>
       </div>
-      <Lightbox items={portfolio} index={openIndex} onChange={onChange} />
+      <Lightbox items={lightboxItems} index={openIndex} onChange={onChange} />
     </section>
   )
 }

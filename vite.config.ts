@@ -5,7 +5,10 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    // three.js (~540 kB) is lazy-loaded in its own chunk for the hero backdrop.
-    chunkSizeWarningLimit: 600,
+    // Modern browsers only (the site already relies on :has(), color-mix, @property) — skips needless transpiling.
+    target: 'es2022',
+    cssTarget: ['chrome111', 'safari16.4', 'firefox121'],
+    // Keep images as cacheable files; only tiny SVGs are worth inlining.
+    assetsInlineLimit: (file) => (file.endsWith('.svg') ? undefined : false),
   },
 })

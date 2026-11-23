@@ -1,3 +1,4 @@
+import { LazyImg } from './ui/Photo'
 import aboutImage from '../assets/about.webp'
 import { aboutParagraphs, aboutTags, clients, industries, stats } from '../data/content'
 import { Grease } from './ui/Grease'
@@ -28,16 +29,14 @@ export function About() {
         {/* Print + tally */}
         <div className="relative mx-auto w-full max-w-[440px] [grid-area:print] lg:sticky lg:top-28">
           <figure className="print tape">
-            <img
+            <LazyImg
               src={aboutImage}
               width={900}
-              height={1544}
-              alt="Rajiv Pathak's photograph — a rock in sharp focus against a soft forest"
-              loading="lazy"
-              decoding="async"
+              height={1125}
+              alt="A lone speaker at a podium before a towering red velvet stage curtain, photographed by Rajiv Pathak"
             />
             <figcaption className="absolute right-5 bottom-4 left-5 hand text-[24px] text-olive">
-              behind the lens, Kathmandu
+              one of my favourite frames
             </figcaption>
           </figure>
           <ul className="tally mt-12 ml-4 space-y-3 hand text-[25px] text-clay" aria-label="At a glance">

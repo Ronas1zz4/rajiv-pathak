@@ -96,7 +96,9 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
   transition:opacity .5s ease 1.9s}
 .hero.is-waiting .hero-pick-note{opacity:0;transition:none}
 .hero-intro>*{transition:opacity .9s ease,transform 1s cubic-bezier(.16,1,.3,1)}
-.hero.is-waiting .hero-intro>*{opacity:0;transform:translateY(18px);transition:none}
+.hero.is-waiting .hero-intro>*{transform:translateY(18px);transition:none}
+/* The name is the LCP element: it stays opaque (painted under the title card from the first frame) and only rises. */
+.hero.is-waiting .hero-intro>:not(.hero-name){opacity:0}
 .hero-intro>:nth-child(2){transition-delay:.12s}.hero-intro>:nth-child(3){transition-delay:.2s}.hero-intro>:nth-child(4){transition-delay:.28s}
 
 @media (width < 64rem){
@@ -134,12 +136,12 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
   background-size:22px 12px;background-repeat:repeat-x}
 .cs-strip::before{top:6px}.cs-strip::after{bottom:6px}
 .cs-strip .edge-print{top:-1px;height:6px;align-items:flex-end;font-size:8px}
-.cs-frame{position:relative;display:block;width:100%;aspect-ratio:3/2;cursor:pointer}
+.cs-frame{position:relative;display:block;width:100%;aspect-ratio:1/1;cursor:pointer}
 .cs-frame .img{position:absolute;inset:0;overflow:hidden}
-.cs-frame .img>span{position:absolute;inset:0;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .5s}
-.cs-frame:hover .img>span,.cs-frame:focus-visible .img>span{transform:scale(1.07)}
+.cs-frame .img>img{transition:opacity .6s ease,transform .9s cubic-bezier(.16,1,.3,1),filter .5s}
+.cs-frame:hover .img>img,.cs-frame:focus-visible .img>img{transform:scale(1.07)}
 .cs-frame .grease{inset:-16% -9%;width:118%;height:132%;color:var(--sunlit-clay)}
-.cs-grid:has(.cs-frame:hover) .cs-cell:not(:has(.cs-frame:hover)) .img>span{filter:brightness(.55) saturate(.7)}
+.cs-grid:has(.cs-frame:hover) .cs-cell:not(:has(.cs-frame:hover)) .img>img{filter:brightness(.55) saturate(.7)}
 .cs-caption{padding:14px 4px 0}
 @media (width < 75rem){.cs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (width < 56rem){.cs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -176,7 +178,7 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
 .svc-thumb{position:absolute;z-index:4;left:6px;top:calc(100% + 10px);width:132px;aspect-ratio:3/2;pointer-events:none;
   background:var(--cornsilk);padding:6px 6px 18px;box-shadow:0 1px 2px rgba(10,14,6,.2),0 18px 36px -12px rgba(10,14,6,.5);
   opacity:0;rotate:-5deg;scale:.85;transform-origin:20% 0;transition:opacity .3s,scale .45s cubic-bezier(.16,1,.3,1),rotate .45s cubic-bezier(.16,1,.3,1)}
-.svc-thumb>span{display:block;width:100%;height:100%}
+.svc-thumb>img{display:block;width:100%;height:100%;object-fit:cover}
 @media (hover:hover){.svc:hover .svc-thumb{opacity:1;scale:1;rotate:-2deg}}
 .svc-cta{padding:11px 18px;border:1.5px solid var(--line-strong);border-radius:4px;font-size:15px;font-weight:600;color:var(--strong);
   white-space:nowrap;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
@@ -282,3 +284,44 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
 .copy-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .copy-btn:hover{border-color:var(--sunlit-clay);transform:translateY(-1px)}
 .copy-btn.is-copied{background:var(--sunlit-clay);border-color:var(--sunlit-clay);color:var(--forest-deep)}
+
+/* Lazy images: invisible until loaded, then fade up to whatever opacity the element normally has. */
+.lazy:not(.is-loaded){opacity:0}
+.lazy.is-loaded{animation:lazyIn .7s ease both}
+@keyframes lazyIn{from{opacity:0}}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pf-lb-img .photo{object-fit:contain}
+.cs-frame .img,.strip-frame>.img{user-select:none}
+.print img{background:#2b1a12}
+/* While a frame is still loading, a slow sheen passes over it like a print developing. */
+.cs-frame .img::after,.strip-frame>.img::after,.pf-lb-img::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;
+  background:linear-gradient(105deg,transparent 30%,rgb(254 250 224 / .09) 50%,transparent 70%) 0 0/250% 100% no-repeat;animation:develop 1.6s ease-in-out infinite}
+.cs-frame .img:has(.lazy:not(.is-loaded))::after,.strip-frame>.img:has(.lazy:not(.is-loaded))::after,.pf-lb-img:has(.lazy:not(.is-loaded))::after{opacity:1}
+@keyframes develop{from{background-position:120% 0}to{background-position:-120% 0}}
+
+/* Scroll reveal: hidden until the observer plays its entrance (see useScrollReveal). */
+.rv-wait{opacity:0}
+
+/* Scrollbar as a camera command dial: a knurled wheel that rolls as the page scrolls. */
+.dial{display:none}
+@media (pointer:fine){
+  html.has-dial{scrollbar-width:none}
+  html.has-dial::-webkit-scrollbar{display:none}
+  .dial{display:block;position:fixed;top:0;right:0;bottom:0;z-index:1000;width:16px;transition:width .25s ease}
+  .dial:hover,.dial.is-dragging{width:22px}
+  .dial[data-off]{display:none}
+}
+.dial-track{position:absolute;inset:8px 6px;border-radius:2px;
+  background:repeating-linear-gradient(to bottom,rgb(254 250 224 / .16) 0 1px,transparent 1px 14px)}
+.dial-wheel{position:absolute;top:8px;left:3px;right:3px;border-radius:5px;cursor:grab;touch-action:none;will-change:transform;
+  background:
+    linear-gradient(to right,rgb(0 0 0 / .6),rgb(255 255 255 / .1) 38%,rgb(255 255 255 / .1) 55%,rgb(0 0 0 / .65)),
+    repeating-linear-gradient(to bottom,#5a5848 0 1.5px,#22231a 1.5px 4px);
+  background-position:0 0,0 var(--roll,0px);
+  box-shadow:0 0 0 1px rgb(0 0 0 / .55),0 2px 8px rgb(0 0 0 / .45),inset 0 1px 0 rgb(255 255 255 / .14)}
+/* The clay index mark, like the white line on a shutter-speed dial. */
+.dial-wheel::after{content:'';position:absolute;left:-1px;right:-1px;top:50%;height:2px;translate:0 -50%;background:var(--sunlit-clay);box-shadow:0 0 6px rgb(221 161 94 / .6)}
+.dial.is-dragging .dial-wheel{cursor:grabbing}
+.dial.is-dragging,.dial.is-dragging *{user-select:none}
+
+@media (prefers-reduced-motion:reduce){.lazy.is-loaded{animation:none}.cs-frame .img::after,.strip-frame>.img::after,.pf-lb-img::after{animation:none}}

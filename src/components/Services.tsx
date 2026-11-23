@@ -1,30 +1,32 @@
 import { services, type Service } from '../data/content'
-import { portfolio } from '../data/portfolio'
+import { workBySlug } from '../data/portfolio'
+import { LazyImg } from './ui/Photo'
 import { enquire } from '../lib/scroll'
 import { SectionTitle } from './ui/SectionTitle'
 
 /** Which portfolio frame previews each service on hover. */
 const PREVIEW: Record<string, string> = {
-  'Film / Commercial': 'Golden Hour Nagarkot',
-  Documentary: 'Faces of Kathmandu',
-  'Photography Session': 'Riya — Rooftop',
-  'Post-Production / Editing': 'Gold & Shadow',
-  'Aerial / Drone': 'Annapurna at Dawn',
-  'Workshop / Mentorship': 'Maya — Low Light',
+  'Film / Commercial': 'byd-sealion-launch',
+  Documentary: 'flags-crowd',
+  'Photography Session': 'window-light',
+  'Post-Production / Editing': 'smoke-bw',
+  'Aerial / Drone': 'himalaya-rider',
+  'Workshop / Mentorship': 'fonepay-school-talk',
 }
 
 const listToSentence = (items: string[]) =>
   items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : (items[0] ?? '')
 
 function ServiceRow({ service }: { service: Service }) {
-  const preview = portfolio.find((p) => p.title === PREVIEW[service.projectType])
+  const slug = PREVIEW[service.projectType]
+  const preview = slug ? workBySlug(slug) : undefined
   return (
     <li className="svc">
       <div className="relative">
         <h3 className="svc-title">{service.title}</h3>
         {preview && (
           <span className="svc-thumb" aria-hidden="true">
-            <span style={{ background: preview.background }} />
+            <LazyImg src={preview.thumb} width={400} height={400} alt="" />
           </span>
         )}
       </div>

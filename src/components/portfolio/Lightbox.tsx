@@ -1,6 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
 import type { PortfolioItem } from '../../data/portfolio'
 import { cx } from '../../lib/cx'
+import { Photo } from '../ui/Photo'
 
 interface LightboxProps {
   items: PortfolioItem[]
@@ -34,6 +35,9 @@ export function Lightbox({ items, index, onChange }: LightboxProps) {
   // Keep showing the last item while the lightbox fades out.
   const lastIndex = useRef(0)
   if (index !== null) lastIndex.current = index
+  // Don't fetch any full-size photo until the lightbox is first opened.
+  const everOpened = useRef(false)
+  if (open) everOpened.current = true
   const current = Math.min(lastIndex.current, Math.max(items.length - 1, 0))
   const item = items[current]
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -76,6 +80,17 @@ export function Lightbox({ items, index, onChange }: LightboxProps) {
       previouslyFocused?.focus({ preventScroll: true })
     }
   }, [open, onChange])
+
+  // Warm up the neighbours so arrowing through feels instant.
+  useEffect(() => {
+    if (!open || items.length < 2) return
+    for (const d of [1, -1]) {
+      const next = items[(current + d + items.length) % items.length]
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = next.full
+    }
+  }, [open, current, items])
 
   // Touch swipe left/right to navigate.
   const onPointerDown = (e: PointerEvent) => {
@@ -132,7 +147,25 @@ export function Lightbox({ items, index, onChange }: LightboxProps) {
           &#8250;
         </button>
         {/* Keyed so each frame crossfades in. */}
-        <div key={item.title} className="pf-lb-img" style={{ background: item.background }} />
+        <div
+          key={item.slug}
+          className="pf-lb-img"
+          style={{
+            background: item.color,
+            aspectRatio: `${item.width} / ${item.height}`,
+            width: `min(86vw, 1100px, calc(70vh * ${(item.width / item.height).toFixed(4)}))`,
+          }}
+        >
+          {everOpened.current && (
+            <Photo
+              src={item.full}
+              width={item.width}
+              height={item.height}
+              eager
+              alt={`${item.title} — ${item.category}`}
+            />
+          )}
+        </div>
         <div className="pf-lb-info">
           <div className="pf-lb-count">
             {pad(current + 1)} <span>/ {pad(items.length)}</span>

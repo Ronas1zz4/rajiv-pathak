@@ -1,3 +1,5 @@
+import { LazyImg } from './Photo'
+
 interface LogoMarqueeProps {
   logos: { name: string; logo: string }[]
   label: string
@@ -12,14 +14,12 @@ export function LogoMarquee({ logos, label }: LogoMarqueeProps) {
         {[0, 1].map((copy) =>
           logos.map((c) => (
             <li key={`${copy}-${c.name}`} className="marquee-item" aria-hidden={copy === 1 || undefined}>
-              <img
+              <LazyImg
                 src={c.logo}
                 alt={copy === 0 ? c.name : ''}
                 title={c.name}
                 width={240}
                 height={77}
-                loading="lazy"
-                decoding="async"
               />
             </li>
           )),

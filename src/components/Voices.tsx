@@ -1,3 +1,4 @@
+import { LazyImg } from './ui/Photo'
 import type { CSSProperties } from 'react'
 import { clients, testimonials } from '../data/content'
 import { LogoMarquee } from './ui/LogoMarquee'
@@ -25,7 +26,7 @@ export function Voices() {
                   “{t.quote}”
                 </blockquote>
                 <figcaption className="mt-7 flex items-center gap-4">
-                  <img src={t.logo} alt="" className="note-logo" width={52} height={52} loading="lazy" decoding="async" />
+                  <LazyImg src={t.logo} alt="" className="note-logo" width={52} height={52} />
                   <div>
                     <div className="hand text-[26px] leading-tight text-copper">{t.name}</div>
                     <div className="text-[15px] font-semibold text-muted">{t.company}</div>

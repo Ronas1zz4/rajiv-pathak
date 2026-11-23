@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { hero } from '../../data/content'
-import { portfolio } from '../../data/portfolio'
+import { workBySlug } from '../../data/portfolio'
 import { cx } from '../../lib/cx'
 import { scrollToSection } from '../../lib/scroll'
 import { Grease } from '../ui/Grease'
+import { Photo } from '../ui/Photo'
 import { HeroIris } from './HeroIris'
 
 const ktmTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kathmandu', hour: '2-digit', minute: '2-digit' })
@@ -30,8 +31,8 @@ function useKathmanduTime() {
 }
 
 // Five frames for the strip; the featured frame sits in the middle and gets circled.
-const STRIP = [4, 1, 0, 6, 14].map((i) => portfolio[i])
-const PICK = 2
+const STRIP = ['smoke-bw', 'byd-sealion-launch', 'rally-ride', 'fonepay-araniko', 'byd-reveal'].map(workBySlug)
+const PICK = 0
 
 export function Hero({ playing }: { playing: boolean }) {
   const time = useKathmanduTime()
@@ -55,7 +56,7 @@ export function Hero({ playing }: { playing: boolean }) {
         type="button"
         className="hero-strip strip cursor-pointer text-left"
         onClick={() => scrollToSection('portfolio')}
-        aria-label={`See the work — featured: ${portfolio[0].title}`}
+        aria-label={`See the work — featured: ${STRIP[PICK].title}`}
       >
         <span className="edge-print top-[-1px] h-[5px] items-end" aria-hidden="true">
           <span>RP 400</span>
@@ -66,8 +67,18 @@ export function Hero({ playing }: { playing: boolean }) {
         </span>
         <span className="strip-frames">
           {STRIP.map((f, i) => (
-            <span key={f.title} className="strip-frame">
-              <span className="img" style={{ background: f.background }} />
+            <span key={f.slug} className="strip-frame">
+              <span className="img" style={{ background: f.color }}>
+                <Photo
+                  src={f.thumb}
+                  srcSet={`${f.thumb} 400w, ${f.thumb2x} 720w`}
+                  sizes="(width < 64rem) 34vw, 16vw"
+                  width={400}
+                  height={400}
+                  eager
+                  alt=""
+                />
+              </span>
               {i === PICK && (
                 <>
                   <Grease shape="circle" on={circled} className="-top-[22%] -left-[12%] h-[144%] w-[124%] text-clay" />

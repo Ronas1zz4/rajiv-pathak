@@ -1,3 +1,4 @@
+import { LazyImg } from './ui/Photo'
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import gearBackground from '../assets/gear-bg.webp'
 import { skillGroups, type SkillGroup } from '../data/content'
@@ -89,7 +90,7 @@ export function Craft() {
   const mouseReady = useMouseReady()
   return (
     <section id="craft" className="table-section overflow-hidden">
-      <img src={gearBackground} alt="" className="gear-bg" width={1280} height={960} loading="lazy" decoding="async" />
+      <LazyImg src={gearBackground} alt="" className="gear-bg" width={1280} height={960} />
       <div className="gear-bg-scrim" />
       <div className="relative z-1 mx-auto max-w-[1280px]">
         <SectionTitle title="Three crafts, one eye" nepali="शिल्प">

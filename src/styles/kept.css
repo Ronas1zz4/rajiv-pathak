@@ -6,7 +6,7 @@
 .pf-lb-count{font-family:var(--font-sans);font-size:14px;letter-spacing:.03em;color:var(--accent);margin-bottom:10px}
 .pf-lb-count span{color:var(--muted)}
 @keyframes lbFrameIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
-.pf-lb-img{animation:lbFrameIn .45s cubic-bezier(.16,1,.3,1);touch-action:pan-y;width:100%;aspect-ratio:16/10;box-shadow:0 30px 90px color-mix(in srgb,var(--forest-deep) 70%,transparent);border:1px solid var(--line);overflow:hidden;position:relative}
+.pf-lb-img{animation:lbFrameIn .45s cubic-bezier(.16,1,.3,1);touch-action:pan-y;max-width:100%;box-shadow:0 30px 90px color-mix(in srgb,var(--forest-deep) 70%,transparent);border:1px solid var(--line);overflow:hidden;position:relative}
 .pf-lb-info{margin-top:22px;text-align:center}
 .pf-lb-title{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em;font-size:clamp(32px,4vw,56px);line-height:1;color:var(--strong)}
 .pf-lb-cat{margin-top:10px;font-family:var(--font-sans);font-size:14px;letter-spacing:.03em;font-size:9px;color:var(--muted)}

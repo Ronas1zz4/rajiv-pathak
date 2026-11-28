@@ -39,10 +39,10 @@ export function Hero({ playing }: { playing: boolean }) {
   const [circled, setCircled] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
 
-  // The one orchestrated moment: the strip slides in, then the pick gets circled.
+  // The one orchestrated moment: the strip rolls out from its bundle, then the pick gets circled.
   useEffect(() => {
     if (!playing) return
-    const id = window.setTimeout(() => setCircled(true), 1100)
+    const id = window.setTimeout(() => setCircled(true), 2200)
     return () => clearTimeout(id)
   }, [playing])
 
@@ -51,46 +51,60 @@ export function Hero({ playing }: { playing: boolean }) {
       <div className="hero-glow" aria-hidden="true" />
       <HeroIris sectionRef={sectionRef} />
 
-      {/* Film strip on the light table */}
-      <button
-        type="button"
-        className="hero-strip strip cursor-pointer text-left"
-        onClick={() => scrollToSection('portfolio')}
-        aria-label={`See the work — featured: ${STRIP[PICK].title}`}
-      >
-        <span className="edge-print top-[-1px] h-[5px] items-end" aria-hidden="true">
-          <span>RP 400</span>
-          <span>12</span>
-          <span>12A</span>
-          <span>13</span>
-          <span>RP 400</span>
-        </span>
-        <span className="strip-frames">
-          {STRIP.map((f, i) => (
-            <span key={f.slug} className="strip-frame">
-              <span className="img" style={{ background: f.color }}>
-                <Photo
-                  src={f.thumb}
-                  srcSet={`${f.thumb} 400w, ${f.thumb2x} 720w`}
-                  sizes="(width < 64rem) 34vw, 16vw"
-                  width={400}
-                  height={400}
-                  eager
-                  alt=""
-                />
-              </span>
-              {i === PICK && (
-                <>
-                  <Grease shape="circle" on={circled} className="-top-[22%] -left-[12%] h-[144%] w-[124%] text-clay" />
-                  <span className="hero-pick-note -bottom-[78px] left-[4%] hand">
-                    my pick<span className="max-lg:hidden">: {f.title}</span>
-                  </span>
-                </>
-              )}
+      {/* Film strip on the light table. It arrives rolled up and unrolls right → left, laid flat behind the roll. */}
+      <div className={cx('hero-strip', circled && 'is-landed')}>
+        <div className="hero-reveal">
+          <button
+            type="button"
+            className="hero-film strip block w-full cursor-pointer text-left"
+            onClick={() => scrollToSection('portfolio')}
+            aria-label={`See the work — featured: ${STRIP[PICK].title}`}
+          >
+            <span className="edge-print top-[-1px] h-[5px] items-end" aria-hidden="true">
+              <span>RP 400</span>
+              <span>12</span>
+              <span>12A</span>
+              <span>13</span>
+              <span>RP 400</span>
             </span>
-          ))}
+            <span className="strip-frames">
+              {STRIP.map((f, i) => (
+                <span key={f.slug} className="strip-frame">
+                  <span className="img" style={{ background: f.color }}>
+                    <Photo
+                      src={f.thumb}
+                      srcSet={`${f.thumb} 400w, ${f.thumb2x} 720w`}
+                      sizes="(width < 64rem) 34vw, 16vw"
+                      width={400}
+                      height={400}
+                      eager
+                      alt=""
+                    />
+                  </span>
+                  {i === PICK && (
+                    <>
+                      <Grease
+                        shape="circle"
+                        on={circled}
+                        className="-top-[22%] -left-[12%] h-[144%] w-[124%] text-clay"
+                      />
+                      <span className="hero-pick-note -bottom-[78px] left-[4%] hand">
+                        my pick<span className="max-lg:hidden">: {f.title}</span>
+                      </span>
+                    </>
+                  )}
+                </span>
+              ))}
+            </span>
+          </button>
+        </div>
+        {/* The roll of film still to be laid down: a cylinder lying across the strip, thinning as it unrolls */}
+        <span className="hero-roll-track" aria-hidden="true">
+          <span className="hero-roll">
+            <span className="hero-roll-shade" />
+          </span>
         </span>
-      </button>
+      </div>
 
       <div className="hero-intro relative z-3 max-w-[640px]">
         <h1 className="hero-name">

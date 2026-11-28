@@ -163,25 +163,25 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="table-section">
+    <section id="contact" className="table-section contact-section">
       <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-start gap-[clamp(48px,7vw,120px)] max-lg:grid-cols-1">
         {/* Invitation */}
         <div className="lg:sticky lg:top-28">
           <span lang="ne" className="block -rotate-2 hand text-[30px] text-clay" aria-hidden="true">
             सम्पर्क
           </span>
-          <h2 className="mt-2 font-display text-[clamp(46px,6vw,92px)] leading-[0.98] font-semibold tracking-[-0.02em] text-strong">
+          <h2 className="mt-2 font-display text-[clamp(44px,4.8vw,76px)] leading-[0.98] font-semibold tracking-[-0.02em] text-strong">
             Let's make something together.
           </h2>
-          <p className="mt-6 max-w-[42ch] text-[18px] leading-[1.7] text-muted">
+          <p className="mt-5 max-w-[42ch] text-[18px] leading-[1.65] text-muted">
             Tell me what you're making, roughly when, and where — a few lines is plenty to start.
           </p>
 
-          <div className="mt-10">
+          <div className="mt-8">
             <CopyEmail />
           </div>
 
-          <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 text-[16px] max-sm:grid-cols-1">
+          <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-4 text-[16px] max-sm:grid-cols-1">
             <div>
               <dt className="text-muted">Based in</dt>
               <dd className="text-strong">{contact.location}</dd>
@@ -204,7 +204,7 @@ export function Contact() {
             </div>
           </dl>
 
-          <ul className="mt-10 flex flex-wrap gap-3" aria-label="Elsewhere">
+          <ul className="mt-8 flex flex-wrap gap-3" aria-label="Elsewhere">
             {socials.map((s) => (
               <li key={s.name}>
                 <a href={s.href} target="_blank" rel="noreferrer" className="social-chip" title={s.handle}>
@@ -219,13 +219,13 @@ export function Contact() {
         </div>
 
         {/* Contact form, on a sheet of Lokta paper */}
-        <form className="paper theme-light tape tape-r flex flex-col gap-7 p-[clamp(26px,3.5vw,52px)]" onSubmit={onSubmit}>
+        <form className="paper theme-light tape tape-r contact-form flex flex-col" onSubmit={onSubmit}>
           <div>
             <h3 className="font-display text-[clamp(32px,3vw,40px)] leading-tight font-semibold text-strong">Contact</h3>
             <p className="mt-1 text-[15px] text-muted">A few lines is plenty — send it here, or on WhatsApp if that's easier.</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-7 max-sm:grid-cols-1">
+          <div className="grid grid-cols-2 gap-x-7 gap-y-6 max-sm:grid-cols-1">
             <div className="field">
               <label htmlFor="f-name">Your name</label>
               <input id="f-name" name="name" autoComplete="name" required />
@@ -236,7 +236,7 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-7 max-sm:grid-cols-1">
+          <div className="grid grid-cols-2 gap-x-7 gap-y-6 max-sm:grid-cols-1">
             <div className="field">
               <label htmlFor="f-phone">Phone / WhatsApp</label>
               <input
@@ -287,7 +287,7 @@ export function Contact() {
 
           <div className="field">
             <label htmlFor="f-message">Tell me about it</label>
-            <textarea id="f-message" name="message" rows={4} required />
+            <textarea id="f-message" name="message" rows={3} required />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

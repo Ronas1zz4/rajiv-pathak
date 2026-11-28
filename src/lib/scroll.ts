@@ -13,8 +13,11 @@ export function scrollToSection(id: string) {
   if (!el) return
   window.dispatchEvent(new Event(NAVIGATE_EVENT))
 
+  // Sections below the fold are laid out lazily (content-visibility), so their
+  // height is an estimate until rendered: the target is re-measured each frame.
+  const target = () => el.getBoundingClientRect().top + window.scrollY
   const start = window.scrollY
-  const end = el.getBoundingClientRect().top + window.scrollY
+  const end = target()
   const distance = Math.abs(end - start)
   cancelAnimationFrame(activeScroll)
 
@@ -40,7 +43,7 @@ export function scrollToSection(id: string) {
 
   const step = (now: number) => {
     const p = Math.min((now - t0) / duration, 1)
-    window.scrollTo(0, start + (end - start) * easeInOutCubic(p))
+    window.scrollTo(0, start + (target() - start) * easeInOutCubic(p))
     if (p < 1) activeScroll = requestAnimationFrame(step)
     else cleanup()
   }

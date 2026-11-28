@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { portfolio, portfolioFilters, type PortfolioItem, type PortfolioKind } from '../../data/portfolio'
 import { Grease } from '../ui/Grease'
 import { Photo } from '../ui/Photo'
@@ -8,12 +9,11 @@ import { Lightbox } from './Lightbox'
 type Filter = PortfolioKind | 'all'
 
 /**
- * Frames per sheet — two strips on a wide screen. More are added a sheet at a
- * time, so the first visit only fetches a handful of small thumbnails.
+ * Frames per sheet — three rows of three on a wide screen. More are added a
+ * sheet at a time with the button, so the first visit only fetches a handful of
+ * small thumbnails and the section stays short.
  */
-const PAGE = 8
-/** Sheets load by themselves as you scroll, up to this many frames; then a button takes over so the page can end. */
-const AUTO_MAX = 24
+const PAGE = 9
 
 const counts = portfolio.reduce<Record<string, number>>((acc, item) => {
   acc[item.kind] = (acc[item.kind] ?? 0) + 1
@@ -105,7 +105,7 @@ function Frame({ item, frame, onOpen }: FrameProps) {
             <Photo
               src={item.thumb}
               srcSet={`${item.thumb} 400w, ${item.thumb2x} 720w`}
-              sizes="(width < 40rem) 80vw, (width < 56rem) 45vw, (width < 75rem) 30vw, 330px"
+              sizes="(width < 40rem) 80vw, (width < 56rem) 45vw, (width < 75rem) 30vw, 440px"
               width={400}
               height={400}
               alt=""
@@ -127,7 +127,6 @@ function Frame({ item, frame, onOpen }: FrameProps) {
 export function Portfolio() {
   const [filter, setFilter] = useState<Filter>('all')
   const [visible, setVisible] = useState(PAGE)
-  const [autoUntil, setAutoUntil] = useState(AUTO_MAX)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const onChange = useCallback((i: number | null) => setOpenIndex(i), [])
 
@@ -148,21 +147,6 @@ export function Portfolio() {
   const lightboxItems = useMemo(() => items.map((x) => x.item), [items])
   const shown = items.slice(0, visible)
   const remaining = items.length - shown.length
-
-  // Infinite scroll: when the last frame on the sheet nears the screen (or
-  // swipes into view on the phone strip), lay down the next sheet.
-  useEffect(() => {
-    const last = stripRef.current?.lastElementChild
-    if (!last || remaining <= 0 || visible >= autoUntil) return
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) setVisible((v) => v + PAGE)
-      },
-      { rootMargin: '200px' },
-    )
-    io.observe(last)
-    return () => io.disconnect()
-  }, [visible, remaining, autoUntil, filter])
 
   return (
     <section id="portfolio" className="table-section">
@@ -187,7 +171,6 @@ export function Portfolio() {
                   onClick={() => {
                     setFilter(f.kind)
                     setVisible(PAGE)
-                    setAutoUntil(AUTO_MAX)
                   }}
                 >
                   {f.label}
@@ -231,16 +214,14 @@ export function Portfolio() {
             {remaining > 0 ? `, ${shown.length} on this sheet` : ''}
           </p>
           {remaining > 0 && (
-            <button type="button" className="svc-cta" onClick={() => {
-                setVisible((v) => v + PAGE)
-                setAutoUntil(Infinity)
-              }}>
+            <button type="button" className="svc-cta" onClick={() => setVisible((v) => v + PAGE)}>
               Show {Math.min(PAGE, remaining)} more
             </button>
           )}
         </div>
       </div>
-      <Lightbox items={lightboxItems} index={openIndex} onChange={onChange} />
+      {/* Mounted on <body>: sections skip off-screen rendering (content-visibility), which would trap a fixed overlay */}
+      {createPortal(<Lightbox items={lightboxItems} index={openIndex} onChange={onChange} />, document.body)}
     </section>
   )
 }

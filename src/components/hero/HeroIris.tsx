@@ -74,15 +74,23 @@ export function HeroIris({ sectionRef }: { sectionRef: RefObject<HTMLElement | n
       if (!raf) raf = requestAnimationFrame(step)
     }
 
-    // Touch / no hover: breathe slowly between f/2.8 and f/11.
+    // Touch / no hover: breathe slowly between f/2.8 and f/11 — only while the
+    // hero is on screen, so the loop costs nothing once you have scrolled on.
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       const t0 = performance.now()
       const breathe = (now: number) => {
         draw(4 + 2 * Math.sin((now - t0) / 2600))
         raf = requestAnimationFrame(breathe)
       }
-      raf = requestAnimationFrame(breathe)
-      return () => cancelAnimationFrame(raf)
+      const io = new IntersectionObserver(([e]) => {
+        cancelAnimationFrame(raf)
+        raf = e.isIntersecting ? requestAnimationFrame(breathe) : 0
+      })
+      io.observe(section)
+      return () => {
+        io.disconnect()
+        cancelAnimationFrame(raf)
+      }
     }
 
     const onMove = (e: PointerEvent) => {

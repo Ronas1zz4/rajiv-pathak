@@ -1,6 +1,25 @@
+# Dependencies
 node_modules
+
+# Build output
 dist
-*.local
-.DS_Store
-.env
 *.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Cloudflare Wrangler
+.wrangler
+.dev.vars
+.dev.vars.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor and OS
+.DS_Store
+Thumbs.db
